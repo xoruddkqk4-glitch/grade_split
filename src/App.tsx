@@ -4,8 +4,9 @@ import { InputPanel, type TieGroupDraft } from './components/InputPanel';
 import { SmallClassNotice } from './components/SmallClassNotice';
 import { TieResultCard } from './components/TieResultCard';
 import { DistributionChart } from './components/DistributionChart';
-import { GradeTable } from './components/GradeTable';
+import { GradeTable, type AssignedTieGroupInfo } from './components/GradeTable';
 import {
+  calculateEffectiveGradeDistribution,
   calculateGradeDistribution,
   calculateMultipleTieGrades,
   getSmallClassNotice,
@@ -55,17 +56,37 @@ export function App() {
   }, [totalValidation.totalStudents, distribution, tieGroups]);
 
   const assignedGroupsByGrade = useMemo(() => {
-    const map: Partial<Record<GradeNumber, number[]>> = {};
+    const map: Partial<Record<GradeNumber, AssignedTieGroupInfo[]>> = {};
     for (const item of tieEvaluations) {
       if (item.status === 'valid' && item.result !== null) {
         const grade = item.result.assignedGrade;
         const list = map[grade] ?? [];
-        list.push(item.groupNumber);
+        list.push({
+          groupNumber: item.groupNumber,
+          tieStartRank: item.result.tieStartRank,
+          tieCount: item.result.tieCount,
+        });
         map[grade] = list;
       }
     }
     return map;
   }, [tieEvaluations]);
+
+  const effectiveDistribution = useMemo(() => {
+    if (totalValidation.totalStudents === null || distribution === null) {
+      return null;
+    }
+    return calculateEffectiveGradeDistribution(
+      totalValidation.totalStudents,
+      distribution,
+      tieEvaluations,
+    );
+  }, [totalValidation.totalStudents, distribution, tieEvaluations]);
+
+  const hasTieAdjustment = useMemo(
+    () => effectiveDistribution?.some((item) => item.isAdjusted) ?? false,
+    [effectiveDistribution],
+  );
 
   const handleAddTieGroup = () => {
     const total = totalValidation.totalStudents;
@@ -198,22 +219,29 @@ export function App() {
               </section>
             ) : (
               <>
-                {smallClassNotice?.level === 'warning' && (
-                  <SmallClassNotice notice={smallClassNotice} />
+                {effectiveDistribution && (
+                  <DistributionChart
+                    totalStudents={totalValidation.totalStudents}
+                    distribution={effectiveDistribution}
+                    hasTieAdjustment={hasTieAdjustment}
+                    isSmallClass={smallClassNotice !== null && smallClassNotice.level !== 'none'}
+                  />
                 )}
 
                 <TieResultCard evaluations={tieEvaluations} />
 
-                <DistributionChart
-                  totalStudents={totalValidation.totalStudents}
-                  distribution={distribution}
-                />
+                {smallClassNotice?.level === 'warning' && (
+                  <SmallClassNotice notice={smallClassNotice} />
+                )}
 
-                <GradeTable
-                  totalStudents={totalValidation.totalStudents}
-                  distribution={distribution}
-                  assignedGroupsByGrade={assignedGroupsByGrade}
-                />
+                {effectiveDistribution && (
+                  <GradeTable
+                    totalStudents={totalValidation.totalStudents}
+                    distribution={effectiveDistribution}
+                    assignedGroupsByGrade={assignedGroupsByGrade}
+                    hasTieAdjustment={hasTieAdjustment}
+                  />
+                )}
               </>
             )}
           </div>

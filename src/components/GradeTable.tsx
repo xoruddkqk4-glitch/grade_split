@@ -1,29 +1,47 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
-import type { GradeDistributionItem, GradeNumber } from '../utils/gradeCalculator';
+import type { EffectiveGradeDistributionItem, GradeNumber } from '../utils/gradeCalculator';
 import { GRADE_STYLE_MAP } from '../utils/gradeTheme';
+
+export interface AssignedTieGroupInfo {
+  groupNumber: number;
+  tieStartRank: number;
+  tieCount: number;
+}
 
 interface GradeTableProps {
   totalStudents: number;
-  distribution: GradeDistributionItem[];
-  assignedGroupsByGrade?: Partial<Record<GradeNumber, number[]>>;
+  distribution: EffectiveGradeDistributionItem[];
+  assignedGroupsByGrade?: Partial<Record<GradeNumber, AssignedTieGroupInfo[]>>;
+  hasTieAdjustment?: boolean;
 }
 
 function buildClipboardSummary(
   totalStudents: number,
-  distribution: GradeDistributionItem[],
-  assignedGroupsByGrade: Partial<Record<GradeNumber, number[]>>,
+  distribution: EffectiveGradeDistributionItem[],
+  assignedGroupsByGrade: Partial<Record<GradeNumber, AssignedTieGroupInfo[]>>,
+  hasTieAdjustment: boolean,
 ): string {
+  const modeLabel = hasTieAdjustment ? ' · 동점자 중간석차 반영' : '';
   const lines = [
-    `[Grade_Split] 5등급 상대평가 산출 결과 (총 ${totalStudents}명)`,
+    `[Grade_Split] 5등급 상대평가 산출 결과 (총 ${totalStudents}명${modeLabel})`,
     '----------------------------------------',
   ];
 
   for (const item of distribution) {
     const groups = assignedGroupsByGrade[item.grade] ?? [];
-    const groupNote = groups.length > 0 ? ` [${groups.map((n) => `${n}번`).join('·')} 동점자 부여]` : '';
+    const groupNote =
+      groups.length > 0
+        ? ` [${groups
+            .map((g) => `${g.groupNumber}번 동점자(${g.tieStartRank}등 동점자 ${g.tieCount}명)`)
+            .join(', ')}]`
+        : '';
+    const deltaNote =
+      item.countDelta !== 0
+        ? ` (${item.countDelta > 0 ? `+${item.countDelta}` : item.countDelta})`
+        : '';
     lines.push(
-      `${item.label} (${item.ratePercent}% / 누적 ${item.cumulativePercent}%): ${item.count}명 (누적 ${item.cumulativeCount}명) | 석차 ${item.rankRangeText}${groupNote}`,
+      `${item.label} (${item.ratePercent}% / 누적 ${item.cumulativePercent}%): ${item.count}명${deltaNote} (누적 ${item.cumulativeCount}명) | 석차 ${item.rankRangeText}${groupNote}`,
     );
   }
 
@@ -34,6 +52,7 @@ export function GradeTable({
   totalStudents,
   distribution,
   assignedGroupsByGrade = {},
+  hasTieAdjustment = false,
 }: GradeTableProps) {
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -47,7 +66,12 @@ export function GradeTable({
   }, []);
 
   const handleCopyTable = async () => {
-    const summaryText = buildClipboardSummary(totalStudents, distribution, assignedGroupsByGrade);
+    const summaryText = buildClipboardSummary(
+      totalStudents,
+      distribution,
+      assignedGroupsByGrade,
+      hasTieAdjustment,
+    );
     let succeeded = false;
 
     if (navigator.clipboard && window.isSecureContext) {
@@ -99,7 +123,9 @@ export function GradeTable({
           >
             등급별 상세 산출표
           </h2>
-          <span className="text-xs font-medium text-slate-600">누적 비율 반올림 기준</span>
+          <span className="text-xs font-medium text-slate-600">
+            {hasTieAdjustment ? '누적 비율 반올림 · 동점자 중간석차 반영' : '누적 비율 반올림 기준'}
+          </span>
         </div>
 
         <button
@@ -159,8 +185,8 @@ export function GradeTable({
 
               const groupBadgeLabel =
                 assignedGroups.length === 1
-                  ? `${assignedGroups[0]}번 그룹 부여`
-                  : `${assignedGroups.map((n) => `${n}번`).join('·')} 그룹 부여`;
+                  ? `${assignedGroups[0].groupNumber}번 그룹 부여`
+                  : `${assignedGroups.map((g) => `${g.groupNumber}번`).join('·')} 그룹 부여`;
 
               return (
                 <tr
@@ -210,7 +236,16 @@ export function GradeTable({
                       isEmpty ? 'text-slate-500' : 'text-slate-900'
                     }`}
                   >
-                    {item.count}명
+                    <span>{item.count}명</span>
+                    {item.countDelta !== 0 && (
+                      <span
+                        className={`ml-1.5 text-xs font-semibold ${
+                          item.countDelta > 0 ? 'text-[#006b67]' : 'text-[#92400e]'
+                        }`}
+                      >
+                        ({item.countDelta > 0 ? `+${item.countDelta}` : item.countDelta})
+                      </span>
+                    )}
                   </td>
 
                   <td

@@ -2,6 +2,7 @@ import {
   MAX_TOTAL_STUDENTS,
   OVERLAP_ERROR_MESSAGE,
   SMALL_CLASS_FOOTNOTE,
+  calculateEffectiveGradeDistribution,
   calculateGradeDistribution,
   calculateMultipleTieGrades,
   calculateTieGrade,
@@ -189,6 +190,100 @@ function assertThrowsRangeError(fn: () => unknown, label: string): void {
     overLimit.error,
     '수강 인원수는 100,000명 이하의 정수로 입력해 주세요.',
     'Over-limit error message',
+  );
+}
+
+// 10. 동점자 반영 실제 인원 및 석차 구간 재계산 (calculateEffectiveGradeDistribution)
+{
+  // 10-A. 스크린샷 사례: 178명, 10~19등 동점(10명) -> 1등급 1~19등(19명), 2등급 20~61등(42명)
+  const base178 = calculateGradeDistribution(178);
+  const tie178 = calculateMultipleTieGrades(
+    178,
+    [{ id: 'g1', tieStartRank: 10, tieCount: 10 }],
+    base178,
+  );
+  const effective178 = calculateEffectiveGradeDistribution(178, base178, tie178);
+
+  assertDeepEqual(
+    effective178.map((d) => d.count),
+    [19, 42, 56, 43, 18],
+    'Effective 178 (10~19 tie) counts',
+  );
+  assertDeepEqual(
+    effective178.map((d) => d.cumulativeCount),
+    [19, 61, 117, 160, 178],
+    'Effective 178 (10~19 tie) cumulativeCounts',
+  );
+  assertDeepEqual(
+    effective178.map((d) => d.rankRangeText),
+    ['1 ~ 19등', '20 ~ 61등', '62 ~ 117등', '118 ~ 160등', '161 ~ 178등'],
+    'Effective 178 (10~19 tie) rank ranges',
+  );
+  assertDeepEqual(
+    effective178.map((d) => d.countDelta),
+    [1, -1, 0, 0, 0],
+    'Effective 178 (10~19 tie) countDelta',
+  );
+
+  // 10-B. 공식 사례 2: 96명, 1~19등 동점 -> 1등급 0명('-'), 2등급 1~33등(33명)
+  const base96 = calculateGradeDistribution(96);
+  const tie96Single = calculateMultipleTieGrades(
+    96,
+    [{ id: 'g1', tieStartRank: 1, tieCount: 19 }],
+    base96,
+  );
+  const effective96Single = calculateEffectiveGradeDistribution(96, base96, tie96Single);
+
+  assertDeepEqual(
+    effective96Single.map((d) => d.count),
+    [0, 33, 30, 23, 10],
+    'Effective 96 (1~19 tie) counts',
+  );
+  assertDeepEqual(
+    effective96Single.map((d) => d.rankRangeText),
+    ['-', '1 ~ 33등', '34 ~ 63등', '64 ~ 86등', '87 ~ 96등'],
+    'Effective 96 (1~19 tie) rank ranges',
+  );
+
+  // 10-C. 다중 그룹: 96명, 1~19등(19명) + 30~34등(5명) -> 2등급 1~34등(34명), 3등급 35~63등(29명)
+  const tie96Multi = calculateMultipleTieGrades(
+    96,
+    [
+      { id: 'g1', tieStartRank: 1, tieCount: 19 },
+      { id: 'g2', tieStartRank: 30, tieCount: 5 },
+    ],
+    base96,
+  );
+  const effective96Multi = calculateEffectiveGradeDistribution(96, base96, tie96Multi);
+
+  assertDeepEqual(
+    effective96Multi.map((d) => d.count),
+    [0, 34, 29, 23, 10],
+    'Effective 96 multi-group counts',
+  );
+  assertDeepEqual(
+    effective96Multi.map((d) => d.rankRangeText),
+    ['-', '1 ~ 34등', '35 ~ 63등', '64 ~ 86등', '87 ~ 96등'],
+    'Effective 96 multi-group rank ranges',
+  );
+
+  // 10-D. 구간 내부 동점자(178명, 20~24등, isCrossingBoundary: false) -> 변동 없음
+  const tie178Internal = calculateMultipleTieGrades(
+    178,
+    [{ id: 'g1', tieStartRank: 20, tieCount: 5 }],
+    base178,
+  );
+  const effective178Internal = calculateEffectiveGradeDistribution(178, base178, tie178Internal);
+
+  assertDeepEqual(
+    effective178Internal.map((d) => d.count),
+    [18, 43, 56, 43, 18],
+    'Effective 178 internal tie counts unchanged',
+  );
+  assertDeepEqual(
+    effective178Internal.map((d) => d.isAdjusted),
+    [false, false, false, false, false],
+    'Effective 178 internal tie isAdjusted all false',
   );
 }
 

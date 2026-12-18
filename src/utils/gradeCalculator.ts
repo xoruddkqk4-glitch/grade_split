@@ -533,3 +533,97 @@ export function calculateMultipleTieGrades(
     };
   });
 }
+
+export interface EffectiveGradeDistributionItem extends GradeDistributionItem {
+  baseCount: number;
+  countDelta: number;
+  isAdjusted: boolean;
+}
+
+/**
+ * 동점자 중간석차 판정 결과(경계 걸침 재할당)를 반영한 실제 등급별 인원수와 석차 구간을 계산한다.
+ */
+export function calculateEffectiveGradeDistribution(
+  totalStudents: number,
+  baseDistribution: readonly GradeDistributionItem[],
+  tieEvaluations: readonly TieGroupEvaluation[],
+): EffectiveGradeDistributionItem[] {
+  if (!Number.isInteger(totalStudents) || totalStudents < 1) {
+    throw new RangeError('수강 인원수는 1 이상의 정수여야 합니다.');
+  }
+
+  const rankGrades = new Uint8Array(totalStudents);
+
+  for (const item of baseDistribution) {
+    if (item.count > 0 && item.startRank !== null && item.endRank !== null) {
+      for (let rank = item.startRank; rank <= item.endRank; rank++) {
+        rankGrades[rank - 1] = item.grade;
+      }
+    }
+  }
+
+  for (const ev of tieEvaluations) {
+    if (ev.status === 'valid' && ev.result !== null && ev.result.isCrossingBoundary) {
+      for (let rank = ev.result.tieStartRank; rank <= ev.result.tieEndRank; rank++) {
+        rankGrades[rank - 1] = ev.result.assignedGrade;
+      }
+    }
+  }
+
+  const counts: Record<GradeNumber, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
+  const minRanks: Record<GradeNumber, number | null> = {
+    1: null,
+    2: null,
+    3: null,
+    4: null,
+    5: null,
+  };
+  const maxRanks: Record<GradeNumber, number | null> = {
+    1: null,
+    2: null,
+    3: null,
+    4: null,
+    5: null,
+  };
+
+  for (let i = 0; i < totalStudents; i++) {
+    const grade = rankGrades[i] as GradeNumber;
+    const rank = i + 1;
+    counts[grade] += 1;
+    if (minRanks[grade] === null) {
+      minRanks[grade] = rank;
+    }
+    maxRanks[grade] = rank;
+  }
+
+  let runningCumulative = 0;
+
+  return baseDistribution.map((baseItem) => {
+    const count = counts[baseItem.grade];
+    runningCumulative += count;
+    const startRank = count > 0 ? minRanks[baseItem.grade] : null;
+    const endRank = count > 0 ? maxRanks[baseItem.grade] : null;
+    const rankRangeText =
+      count === 0 || startRank === null || endRank === null
+        ? '-'
+        : formatRankRange(startRank, endRank);
+    const countDelta = count - baseItem.count;
+    const isAdjusted =
+      count !== baseItem.count ||
+      startRank !== baseItem.startRank ||
+      endRank !== baseItem.endRank;
+
+    return {
+      ...baseItem,
+      count,
+      actualPercent: Number(((count / totalStudents) * 100).toFixed(2)),
+      cumulativeCount: runningCumulative,
+      startRank,
+      endRank,
+      rankRangeText,
+      baseCount: baseItem.count,
+      countDelta,
+      isAdjusted,
+    };
+  });
+}
