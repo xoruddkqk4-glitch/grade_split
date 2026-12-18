@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Check, Copy } from 'lucide-react';
 import type { EffectiveGradeDistributionItem, GradeNumber } from '../utils/gradeCalculator';
 import { GRADE_STYLE_MAP } from '../utils/gradeTheme';
@@ -156,147 +156,145 @@ export function GradeTable({
       </p>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[540px] table-fixed border-collapse text-center text-sm">
+        <table className="w-full min-w-[660px] table-fixed border-collapse text-center text-sm">
           <colgroup>
-            <col className="w-[16%]" />
-            <col className="w-[22%]" />
-            <col className="w-[22%]" />
-            <col className="w-[18%]" />
-            <col className="w-[22%]" />
+            <col className="w-[28%]" />
+            <col className="w-[13%]" />
+            <col className="w-[17%]" />
+            <col className="w-[15%]" />
+            <col className="w-[12%]" />
+            <col className="w-[15%]" />
           </colgroup>
           <thead>
             <tr className="bg-[#006b67] text-xs font-semibold text-white">
               <th
                 scope="col"
-                className="border-r border-[#005753] px-3 py-3 text-center whitespace-nowrap"
+                className="border-r border-[#005753] px-2.5 py-3 text-center whitespace-nowrap"
+              >
+                동점자
+              </th>
+              <th
+                scope="col"
+                className="border-r border-[#005753] px-2.5 py-3 text-center whitespace-nowrap"
               >
                 등급
               </th>
               <th
                 scope="col"
-                className="border-r border-[#005753] px-3 py-3 text-center whitespace-nowrap"
+                className="border-r border-[#005753] px-2.5 py-3 text-center whitespace-nowrap"
               >
                 기준 비율 (누적)
               </th>
               <th
                 scope="col"
-                className="border-r border-[#005753] px-3 py-3 text-center whitespace-nowrap"
+                className="border-r border-[#005753] px-2.5 py-3 text-center whitespace-nowrap"
               >
                 등급 인원
               </th>
               <th
                 scope="col"
-                className="border-r border-[#005753] px-3 py-3 text-center whitespace-nowrap"
+                className="border-r border-[#005753] px-2.5 py-3 text-center whitespace-nowrap"
               >
                 누적 인원
               </th>
-              <th scope="col" className="px-3 py-3 text-center whitespace-nowrap">
+              <th scope="col" className="px-2.5 py-3 text-center whitespace-nowrap">
                 석차 구간
               </th>
             </tr>
           </thead>
-          <tbody>
-            {distribution.map((item, index) => {
+          <tbody className="divide-y divide-[#e2e8f0]">
+            {distribution.map((item) => {
               const style = GRADE_STYLE_MAP[item.grade];
               const assignedGroups = assignedGroupsByGrade[item.grade] ?? [];
               const isHighlighted = assignedGroups.length > 0;
               const isEmpty = item.count === 0;
-              const isEvenGrade = item.grade % 2 === 0;
 
               return (
-                <Fragment key={item.grade}>
-                  <tr
-                    className={`transition-colors duration-150 ${
-                      index > 0 ? 'border-t border-[#e2e8f0]' : ''
-                    } ${
-                      isEmpty
-                        ? isHighlighted
-                          ? 'bg-[#e6f4f1]/60 text-slate-500'
-                          : 'bg-slate-50 text-slate-500'
-                        : isHighlighted
-                          ? 'bg-[#e6f4f1]/80 hover:bg-[#d1ebe5]/70'
-                          : isEvenGrade
-                            ? 'bg-[#e6f4f1]/45 hover:bg-[#d1ebe5]/55'
-                            : 'bg-white hover:bg-[#d1ebe5]/55'
+                <tr
+                  key={item.grade}
+                  className={`transition-colors duration-150 ${
+                    isEmpty
+                      ? isHighlighted
+                        ? 'bg-[#e6f4f1]/60 text-slate-500'
+                        : 'bg-slate-50 text-slate-500'
+                      : isHighlighted
+                        ? 'bg-[#e6f4f1]/80 hover:bg-[#d1ebe5]/70'
+                        : 'even:bg-[#e6f4f1]/45 hover:bg-[#d1ebe5]/55'
+                  }`}
+                >
+                  <td className="px-2.5 py-3.5 text-center align-middle">
+                    {assignedGroups.length === 0 ? (
+                      <span className="text-xs text-slate-500">-</span>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center gap-1">
+                        {assignedGroups.map((group) => (
+                          <span
+                            key={group.groupNumber}
+                            className="inline-flex items-center rounded-full bg-[#006b67] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white tabular-nums"
+                          >
+                            {formatAssignedGroupLabel(group)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                  </td>
+
+                  <td className="px-2.5 py-3.5 text-center whitespace-nowrap">
+                    <span
+                      className={`inline-flex items-center rounded-lg border px-3 py-1 text-sm font-bold tabular-nums ${
+                        isEmpty
+                          ? 'border-slate-300 bg-slate-100 text-slate-600'
+                          : `border-transparent ${style.barBg} ${style.barText}`
+                      }`}
+                    >
+                      {item.label}
+                    </span>
+                  </td>
+
+                  <td
+                    className={`px-2.5 py-3.5 text-center whitespace-nowrap tabular-nums ${
+                      isEmpty ? 'text-slate-500' : 'text-slate-700'
                     }`}
                   >
-                    <td className="px-3 py-3.5 text-center whitespace-nowrap">
+                    <span>{item.ratePercent}%</span>
+                    <span className="ml-1 text-xs text-slate-500">
+                      ({item.cumulativePercent}%)
+                    </span>
+                  </td>
+
+                  <td
+                    className={`px-2.5 py-3.5 text-center font-semibold whitespace-nowrap tabular-nums ${
+                      isEmpty ? 'text-slate-500' : 'text-slate-900'
+                    }`}
+                  >
+                    <span>{item.count}명</span>
+                    {item.countDelta !== 0 && (
                       <span
-                        className={`inline-flex items-center rounded-lg border px-3 py-1 text-sm font-bold tabular-nums ${
-                          isEmpty
-                            ? 'border-slate-300 bg-slate-100 text-slate-600'
-                            : `border-transparent ${style.barBg} ${style.barText}`
+                        className={`ml-1.5 text-xs font-semibold ${
+                          item.countDelta > 0 ? 'text-[#006b67]' : 'text-[#92400e]'
                         }`}
                       >
-                        {item.label}
+                        ({item.countDelta > 0 ? `+${item.countDelta}` : item.countDelta})
                       </span>
-                    </td>
+                    )}
+                  </td>
 
-                    <td
-                      className={`px-3 py-3.5 text-center whitespace-nowrap tabular-nums ${
-                        isEmpty ? 'text-slate-500' : 'text-slate-700'
-                      }`}
-                    >
-                      <span>{item.ratePercent}%</span>
-                      <span className="ml-1 text-xs text-slate-500">
-                        ({item.cumulativePercent}%)
-                      </span>
-                    </td>
+                  <td
+                    className={`px-2.5 py-3.5 text-center whitespace-nowrap tabular-nums ${
+                      isEmpty ? 'text-slate-500' : 'text-slate-700'
+                    }`}
+                  >
+                    {item.cumulativeCount}명
+                  </td>
 
-                    <td
-                      className={`px-3 py-3.5 text-center font-semibold whitespace-nowrap tabular-nums ${
-                        isEmpty ? 'text-slate-500' : 'text-slate-900'
-                      }`}
-                    >
-                      <span>{item.count}명</span>
-                      {item.countDelta !== 0 && (
-                        <span
-                          className={`ml-1.5 text-xs font-semibold ${
-                            item.countDelta > 0 ? 'text-[#006b67]' : 'text-[#92400e]'
-                          }`}
-                        >
-                          ({item.countDelta > 0 ? `+${item.countDelta}` : item.countDelta})
-                        </span>
-                      )}
-                    </td>
-
-                    <td
-                      className={`px-3 py-3.5 text-center whitespace-nowrap tabular-nums ${
-                        isEmpty ? 'text-slate-500' : 'text-slate-700'
-                      }`}
-                    >
-                      {item.cumulativeCount}명
-                    </td>
-
-                    <td
-                      className={`px-3 py-3.5 text-center font-medium whitespace-nowrap tabular-nums ${
-                        isEmpty ? 'text-slate-500' : 'text-slate-900'
-                      }`}
-                    >
-                      {item.rankRangeText}
-                    </td>
-                  </tr>
-
-                  {isHighlighted && (
-                    <tr className="border-t border-dashed border-[#b2dfdb] bg-[#e6f4f1]/60">
-                      <td colSpan={5} className="px-4 py-2.5 text-center">
-                        <div className="flex flex-wrap items-center justify-center gap-1.5">
-                          <span className="text-xs font-semibold whitespace-nowrap text-[#00524f]">
-                            동점자 반영
-                          </span>
-                          {assignedGroups.map((group) => (
-                            <span
-                              key={group.groupNumber}
-                              className="inline-flex items-center rounded-full bg-[#006b67] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white tabular-nums"
-                            >
-                              {formatAssignedGroupLabel(group)}
-                            </span>
-                          ))}
-                        </div>
-                      </td>
-                    </tr>
-                  )}
-                </Fragment>
+                  <td
+                    className={`px-2.5 py-3.5 text-center font-medium whitespace-nowrap tabular-nums ${
+                      isEmpty ? 'text-slate-500' : 'text-slate-900'
+                    }`}
+                  >
+                    {item.rankRangeText}
+                  </td>
+                </tr>
               );
             })}
           </tbody>
