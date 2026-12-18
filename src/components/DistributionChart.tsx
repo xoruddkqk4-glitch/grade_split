@@ -100,20 +100,14 @@ export function DistributionChart({
           return (
             <div
               key={item.grade}
-              className={`flex flex-col gap-1 rounded-xl border px-3 py-2.5 ${style.badgeBg} ${style.badgeBorder} ${
+              className={`flex flex-col gap-1 rounded-xl border border-transparent px-3 py-2.5 ${style.barBg} ${style.barText} ${
                 isFifthGrade ? 'col-span-2 sm:col-span-1' : ''
               }`}
             >
-              <div className="flex items-center gap-1.5">
-                <span
-                  className={`h-2.5 w-2.5 shrink-0 rounded-full ${style.dotBg}`}
-                  aria-hidden="true"
-                />
-                <span className={`text-xs font-semibold ${style.badgeText}`}>{item.label}</span>
-              </div>
-              <div className={`flex items-baseline justify-between gap-1 tabular-nums ${style.badgeText}`}>
+              <span className="text-xs font-semibold text-white">{item.label}</span>
+              <div className="flex items-baseline justify-between gap-1 text-white tabular-nums">
                 <span className="text-sm font-bold">{item.count}명</span>
-                <span className="text-xs font-medium">({item.actualPercent.toFixed(1)}%)</span>
+                <span className="text-xs font-normal">({item.actualPercent.toFixed(1)}%)</span>
               </div>
             </div>
           );
