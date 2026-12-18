@@ -115,3 +115,11 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-18 13:36] 업데이트 이력 (Commit ID: `4eef886`)
+- **수정 내용**:
+  - `src/components/GradeTable.tsx`: `table-fixed` + `<colgroup>`(16% / 22% / 22% / 18% / 22%)과 `whitespace-nowrap`을 적용해 다중 동점자 추가 시에도 5열 표 틀과 헤더·수치 줄바꿈이 깨지지 않도록 고정하고, 동점자 배지를 해당 등급 바로 아래 전용 서브 행(`colSpan={5}`)으로 분리 배치 (`item.grade % 2 === 0` 기준 짝수 행 배경 유지)
+  - `.plans/2026-12-18_1330_grade_table_tie_layout_plan.md`: `/ask` 분석 및 대안 비교 계획서 추가
+- **검증 결과**:
+  - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
