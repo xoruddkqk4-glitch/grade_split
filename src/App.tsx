@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { AlertCircle } from 'lucide-react';
+import { AlertCircle, ExternalLink, StickyNote } from 'lucide-react';
 import { InputPanel, type TieGroupDraft } from './components/InputPanel';
 import { SmallClassNotice } from './components/SmallClassNotice';
 import { TieResultCard } from './components/TieResultCard';
@@ -138,7 +138,7 @@ export function App() {
     <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1f2937]">
       {/* 상단 헤더 */}
       <header className="border-b border-[#cbd5e1] bg-white">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <div
               className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#006b67] text-white"
@@ -168,9 +168,35 @@ export function App() {
             </div>
           </div>
 
-          <span className="hidden rounded-full border border-[#b2dfdb] bg-[#e6f4f1] px-3 py-1 text-xs font-semibold text-[#006b67] sm:inline-flex">
-            실시간 자동 계산
-          </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            <aside
+              aria-label="참고 출처"
+              className="flex items-start gap-2 rounded-xl border border-[#fca5a5] bg-[#fef2f2] px-3.5 py-2 text-xs text-[#991b1b]"
+            >
+              <StickyNote className="mt-0.5 h-4 w-4 shrink-0 text-[#dc2626]" aria-hidden="true" />
+              <div className="leading-snug">
+                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+                  <span className="font-bold text-[#991b1b]">출처</span>
+                  <a
+                    href="https://www.hscredit.kr/about/grade?utm"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-bold text-[#b91c1c] underline decoration-[#ef4444]/60 underline-offset-2 transition-colors duration-150 hover:text-[#7f1d1d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc2626]"
+                  >
+                    <span>고교학점제 홈페이지</span>
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                </div>
+                <p className="mt-0.5 font-semibold text-[#991b1b]">
+                  본 계산 결과는 오류가 있을 수 있으니, 정확한 기준은 출처 페이지 내용을 꼭 확인하세요.
+                </p>
+              </div>
+            </aside>
+
+            <span className="hidden rounded-full border border-[#b2dfdb] bg-[#e6f4f1] px-3 py-1 text-xs font-semibold text-[#006b67] sm:inline-flex">
+              실시간 자동 계산
+            </span>
+          </div>
         </div>
       </header>
 
