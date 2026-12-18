@@ -158,21 +158,15 @@ export function GradeTable({
       <div className="overflow-x-auto">
         <table className="w-full min-w-[660px] table-fixed border-collapse text-center text-sm">
           <colgroup>
-            <col className="w-[28%]" />
             <col className="w-[13%]" />
             <col className="w-[17%]" />
             <col className="w-[15%]" />
             <col className="w-[12%]" />
             <col className="w-[15%]" />
+            <col className="w-[28%]" />
           </colgroup>
           <thead>
             <tr className="bg-[#006b67] text-xs font-semibold text-white">
-              <th
-                scope="col"
-                className="border-r border-[#005753] px-2.5 py-3 text-center whitespace-nowrap"
-              >
-                동점자
-              </th>
               <th
                 scope="col"
                 className="border-r border-[#005753] px-2.5 py-3 text-center whitespace-nowrap"
@@ -197,8 +191,14 @@ export function GradeTable({
               >
                 누적 인원
               </th>
-              <th scope="col" className="px-2.5 py-3 text-center whitespace-nowrap">
+              <th
+                scope="col"
+                className="border-r border-[#005753] px-2.5 py-3 text-center whitespace-nowrap"
+              >
                 석차 구간
+              </th>
+              <th scope="col" className="px-2.5 py-3 text-center whitespace-nowrap">
+                동점자
               </th>
             </tr>
           </thead>
@@ -222,23 +222,6 @@ export function GradeTable({
                         : 'even:bg-[#e6f4f1]/45 hover:bg-[#d1ebe5]/55'
                   }`}
                 >
-                  <td className="px-2.5 py-3.5 text-center align-middle">
-                    {assignedGroups.length === 0 ? (
-                      <span className="text-xs text-slate-500">-</span>
-                    ) : (
-                      <div className="flex flex-col items-center justify-center gap-1">
-                        {assignedGroups.map((group) => (
-                          <span
-                            key={group.groupNumber}
-                            className="inline-flex items-center rounded-full bg-[#006b67] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white tabular-nums"
-                          >
-                            {formatAssignedGroupLabel(group)}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-                  </td>
-
                   <td className="px-2.5 py-3.5 text-center whitespace-nowrap">
                     <span
                       className={`inline-flex items-center rounded-lg border px-3 py-1 text-sm font-bold tabular-nums ${
@@ -293,6 +276,23 @@ export function GradeTable({
                     }`}
                   >
                     {item.rankRangeText}
+                  </td>
+
+                  <td className="px-2.5 py-3.5 text-center align-middle">
+                    {assignedGroups.length === 0 ? (
+                      <span className="text-xs text-slate-500">-</span>
+                    ) : (
+                      <div className="flex flex-col items-center justify-center gap-1">
+                        {assignedGroups.map((group) => (
+                          <span
+                            key={group.groupNumber}
+                            className="inline-flex items-center rounded-full bg-[#006b67] px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-white tabular-nums"
+                          >
+                            {formatAssignedGroupLabel(group)}
+                          </span>
+                        ))}
+                      </div>
+                    )}
                   </td>
                 </tr>
               );
