@@ -73,3 +73,17 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `npx tsc --noEmit`, `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit` 오류 없이 통과 (`exit code 0`)
   - `node src/utils/gradeCalculator.verify.ts` 공식 사례 및 확장 시나리오 전원 통과
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-18 11:18] 업데이트 이력 (Commit ID: `da27396`)
+- **수정 내용**:
+  - `src/utils/gradeCalculator.ts`, `src/utils/gradeCalculator.verify.ts`: 경계 걸침 동점자 판정 결과를 반영한 실제 등급별 인원·증감(`countDelta`)·석차 구간 산출 함수 `calculateEffectiveGradeDistribution` 추가 및 4개 시나리오 검증 보강
+  - `src/App.tsx`, `src/components/DistributionChart.tsx`, `src/components/GradeTable.tsx`:
+    - `등급별 인원 분포` 카드를 우측 최상단에 고정하고 `동점자 중간석차 판정 결과`를 그 아래로 재배치
+    - 누적 막대 라벨을 `1등급`~`5등급`으로 간소화해 잘림을 방지하고, 하단 5등급 범례 박스 배경색을 등급 색상으로 매칭
+    - `14명 이하` 소규모 과목일 때 `등급별 인원 분포` 카드 배경을 옅은 파스텔 레드(`#fff1f2`)와 `소규모 과목` 배지로 표시
+    - 상세 산출표 및 클립보드 복사에 동점자 반영 실제 등수·인원 증감 및 `[1번 동점자(10등 동점자 20명)]` 구체 표기 적용
+  - `vite.config.ts`, `package.json`, `.github/workflows/deploy.yml`: GitHub Pages 배포용 `base: '/grade_split/'`, CI 호환 `type-check`/`build` 스크립트 및 GitHub Actions 자동 배포 워크플로우 구성
+- **검증 결과**:
+  - `npx tsc --noEmit`, `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `node src/utils/gradeCalculator.verify.ts` 공식 사례 및 동점자 반영 실제 인원·석차 구간 시나리오 전원 통과
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
