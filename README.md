@@ -49,3 +49,17 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 ```
 
 > 계산 기준: 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 및 중간석차백분율 기준.
+
+---
+
+## [2026-12-18 10:51] 업데이트 이력 (Commit ID: `910b0a8`)
+- **수정 내용**:
+  - Grade_Split 웹앱 초기 구축 (Vite 6 + React 19 + TypeScript 5.8 + Tailwind CSS v4)
+  - 2022 개정 5등급 상대평가 누적 인원 반올림(`calculateGradeDistribution`) 및 동점자 중간석차 등급 판정(`calculateTieGrade`) 엔진 분리 구현
+  - 소규모 과목 예외 안내(`<= 5명` 경고, `6~14명` 안내, `0명` 행 비활성화) 및 다중 동점자 그룹 입력·석차 구간 겹침 검증(`calculateMultipleTieGrades`) 추가
+  - `/impeccable-all` 25대 전수 검증 및 "보강 알리미 | 온라인 교무실" Deep Teal(`#006b67`)·민트(`#e6f4f1`) 색감 리팩토링 반영, WCAG 2.1 AA 대비·터치 타깃·산출표 원클릭 복사 적용
+  - 계획서(`.plans/2026-12-18_1039_grade_split_implementation_plan.md`, `.plans/2026-12-18_1040_impeccable_all_implementation_plan.md`) 및 `PRODUCT.md`, `DESIGN.md` 문서화
+- **검증 결과**:
+  - `npx tsc --noEmit`, `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit` 모두 오류 없이 통과 (`exit code 0`)
+  - `node src/utils/gradeCalculator.verify.ts` 공식 사례(`178명`, `96명/1등/19명`), 소규모 과목(`10명`, `5명`), 다중 동점자(`96명` 2그룹 동시 판정 및 `1~10등`/`8~12등` 중복 오류), 상한(`100,000명`) 검증 전원 통과
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
