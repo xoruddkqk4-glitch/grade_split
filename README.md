@@ -102,3 +102,9 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-18 11:45] 업데이트 이력 (Commit ID: `f251e5a`)
+- **수정 내용**:
+  - `README.md`: 문서 상단에 GitHub Pages 배포 사이트 주소(`https://xoruddkqk4-glitch.github.io/grade_split/`) 링크 추가
+- **검증 결과**:
+  - 문서 마크다운 링크 형식 및 대상 배포 URL(`base: '/grade_split/'`) 일치 확인
