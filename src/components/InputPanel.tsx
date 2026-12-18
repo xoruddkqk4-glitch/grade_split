@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AlertCircle, Equal, Plus, RotateCcw, Users, X } from 'lucide-react';
+import { AlertCircle, Equal, Plus, RotateCcw, StickyNote, Users, X } from 'lucide-react';
 import type { TieGroupEvaluation } from '../utils/gradeCalculator';
 
 export interface TieGroupDraft {
@@ -51,7 +51,7 @@ export function InputPanel({
   return (
     <section
       aria-labelledby="input-panel-heading"
-      className="rounded-2xl border border-[#cbd5e1] bg-white p-5 sm:p-6"
+      className="flex h-full flex-col rounded-2xl border border-[#cbd5e1] bg-white p-5 sm:p-6"
     >
       <div className="flex items-center justify-between gap-3 border-b border-[#e2e8f0] pb-4">
         <h2
@@ -71,7 +71,31 @@ export function InputPanel({
         </button>
       </div>
 
-      <div className="mt-5 space-y-6">
+      <div className="mt-5 flex flex-1 flex-col gap-5">
+        {/* 상시 고정 메모장 주의사항 */}
+        <aside
+          role="note"
+          aria-label="소규모 과목 주의사항"
+          className="overflow-hidden rounded-xl border border-[#f59e0b]/50 bg-[#fffbeb]"
+        >
+          <div className="flex items-center gap-1.5 border-b border-[#fde68a] bg-[#fef3c7] px-3.5 py-2">
+            <StickyNote className="h-4 w-4 shrink-0 text-[#b45309]" aria-hidden="true" />
+            <span className="text-xs font-bold tracking-tight text-[#92400e]">
+              주의사항 · 소규모 과목 안내
+            </span>
+          </div>
+          <div className="space-y-1.5 px-3.5 py-3">
+            <p className="text-xs font-semibold leading-relaxed text-[#78350f]">
+              소규모 과목 안내: 누적 반올림 특성상 특정 등급이 0명이 되거나 백분율 경계와 미세한
+              차이가 발생할 수 있습니다.
+            </p>
+            <p className="text-xs leading-relaxed text-[#92400e]">
+              ※ 실제 학교생활기록부 성적 산출 시 소인수 과목 기준은 소속 시·도교육청 학업성적관리
+              시행지침을 따릅니다.
+            </p>
+          </div>
+        </aside>
+
         {/* 수강 인원수 */}
         <div>
           <label
@@ -119,7 +143,7 @@ export function InputPanel({
         </div>
 
         {/* 다중 동점자 그룹 입력 영역 */}
-        <div className="border-t border-[#e2e8f0] pt-5">
+        <div className="flex flex-1 flex-col border-t border-[#e2e8f0] pt-5">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5">
               <Equal className="h-4 w-4 text-[#006b67]" aria-hidden="true" />
@@ -147,7 +171,7 @@ export function InputPanel({
           </p>
 
           {tieGroups.length === 0 ? (
-            <div className="mt-3 rounded-xl border border-dashed border-[#cbd5e1] bg-[#f8fafc] px-4 py-5 text-center">
+            <div className="mt-3 flex flex-1 flex-col items-center justify-center rounded-xl border border-dashed border-[#cbd5e1] bg-[#f8fafc] px-4 py-5 text-center">
               <p className="text-xs font-medium text-slate-700">
                 등록된 동점자 구간이 없습니다 (동점자 0명 기준).
               </p>

@@ -155,9 +155,9 @@ export function App() {
 
       {/* 메인 콘텐츠 */}
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
           {/* 좌측 입력 영역 */}
-          <div className="lg:sticky lg:top-6 lg:col-span-4">
+          <div className="flex flex-col lg:col-span-4">
             <InputPanel
               totalStudentsRaw={totalStudentsRaw}
               totalStudentsError={totalValidation.error}
@@ -172,7 +172,7 @@ export function App() {
           </div>
 
           {/* 우측 결과 영역 */}
-          <div className="space-y-6 lg:col-span-8">
+          <div className="flex flex-col gap-6 lg:col-span-8">
             {totalValidation.error || totalValidation.totalStudents === null || distribution === null ? (
               <section
                 role="alert"
@@ -198,7 +198,9 @@ export function App() {
               </section>
             ) : (
               <>
-                {smallClassNotice && <SmallClassNotice notice={smallClassNotice} />}
+                {smallClassNotice?.level === 'warning' && (
+                  <SmallClassNotice notice={smallClassNotice} />
+                )}
 
                 <TieResultCard evaluations={tieEvaluations} />
 

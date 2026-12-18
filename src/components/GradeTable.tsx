@@ -89,7 +89,7 @@ export function GradeTable({
   return (
     <section
       aria-labelledby="grade-table-heading"
-      className="overflow-hidden rounded-2xl border border-[#cbd5e1] bg-white"
+      className="flex flex-1 flex-col overflow-hidden rounded-2xl border border-[#cbd5e1] bg-white"
     >
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e8f0] bg-[#f1f5f9] px-5 py-3.5 sm:px-6">
         <div className="flex flex-wrap items-baseline gap-2.5">
