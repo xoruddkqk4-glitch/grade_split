@@ -156,22 +156,22 @@ export function GradeTable({
       </p>
 
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[500px] border-collapse text-left text-sm">
+        <table className="w-full min-w-[500px] border-collapse text-center text-sm">
           <thead>
             <tr className="bg-[#006b67] text-xs font-semibold text-white">
-              <th scope="col" className="border-r border-[#005753] py-3 pr-3 pl-5 sm:pl-6">
+              <th scope="col" className="border-r border-[#005753] px-4 py-3 text-center">
                 등급
               </th>
-              <th scope="col" className="border-r border-[#005753] px-3 py-3 text-right">
+              <th scope="col" className="border-r border-[#005753] px-4 py-3 text-center">
                 기준 비율 (누적)
               </th>
-              <th scope="col" className="border-r border-[#005753] px-3 py-3 text-right">
+              <th scope="col" className="border-r border-[#005753] px-4 py-3 text-center">
                 등급 인원
               </th>
-              <th scope="col" className="border-r border-[#005753] px-3 py-3 text-right">
+              <th scope="col" className="border-r border-[#005753] px-4 py-3 text-center">
                 누적 인원
               </th>
-              <th scope="col" className="py-3 pr-5 pl-3 text-right sm:pr-6">
+              <th scope="col" className="px-4 py-3 text-center">
                 석차 구간
               </th>
             </tr>
@@ -196,13 +196,13 @@ export function GradeTable({
                         : 'even:bg-[#e6f4f1]/45 hover:bg-[#d1ebe5]/55'
                   }`}
                 >
-                  <td className="py-3.5 pr-3 pl-5 sm:pl-6">
-                    <div className="flex flex-wrap items-center gap-1.5">
+                  <td className="px-4 py-3.5 text-center">
+                    <div className="flex flex-wrap items-center justify-center gap-1.5">
                       <span
-                        className={`inline-flex items-center rounded-lg border px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                        className={`inline-flex items-center rounded-lg border px-3 py-1 text-sm font-bold tabular-nums ${
                           isEmpty
                             ? 'border-slate-300 bg-slate-100 text-slate-600'
-                            : `${style.badgeBg} ${style.badgeText} ${style.badgeBorder}`
+                            : `border-transparent ${style.barBg} ${style.barText}`
                         }`}
                       >
                         {item.label}
@@ -219,7 +219,7 @@ export function GradeTable({
                   </td>
 
                   <td
-                    className={`px-3 py-3.5 text-right tabular-nums ${
+                    className={`px-4 py-3.5 text-center tabular-nums ${
                       isEmpty ? 'text-slate-500' : 'text-slate-700'
                     }`}
                   >
@@ -230,7 +230,7 @@ export function GradeTable({
                   </td>
 
                   <td
-                    className={`px-3 py-3.5 text-right font-semibold tabular-nums ${
+                    className={`px-4 py-3.5 text-center font-semibold tabular-nums ${
                       isEmpty ? 'text-slate-500' : 'text-slate-900'
                     }`}
                   >
@@ -247,7 +247,7 @@ export function GradeTable({
                   </td>
 
                   <td
-                    className={`px-3 py-3.5 text-right tabular-nums ${
+                    className={`px-4 py-3.5 text-center tabular-nums ${
                       isEmpty ? 'text-slate-500' : 'text-slate-700'
                     }`}
                   >
@@ -255,7 +255,7 @@ export function GradeTable({
                   </td>
 
                   <td
-                    className={`py-3.5 pr-5 pl-3 text-right font-medium tabular-nums sm:pr-6 ${
+                    className={`px-4 py-3.5 text-center font-medium tabular-nums ${
                       isEmpty ? 'text-slate-500' : 'text-slate-900'
                     }`}
                   >
