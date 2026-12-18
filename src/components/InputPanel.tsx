@@ -10,7 +10,6 @@ export interface TieGroupDraft {
 
 interface InputPanelProps {
   totalStudentsRaw: string;
-  isTotalStudentsDefault: boolean;
   totalStudentsError: string | null;
   tieGroups: TieGroupDraft[];
   tieEvaluations: TieGroupEvaluation[];
@@ -27,7 +26,6 @@ interface InputPanelProps {
 
 export function InputPanel({
   totalStudentsRaw,
-  isTotalStudentsDefault,
   totalStudentsError,
   tieGroups,
   tieEvaluations,
@@ -37,8 +35,7 @@ export function InputPanel({
   onChangeTieGroup,
   onReset,
 }: InputPanelProps) {
-  const isDefaultState =
-    isTotalStudentsDefault && totalStudentsRaw === '178' && tieGroups.length === 0;
+  const isDefaultState = totalStudentsRaw === '' && tieGroups.length === 0;
   const prevGroupCountRef = useRef(tieGroups.length);
   const rankInputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
 
@@ -101,41 +98,26 @@ export function InputPanel({
 
         {/* 수강 인원수 */}
         <div>
-          <div className="flex items-center justify-between gap-2">
-            <label
-              htmlFor="total-students-input"
-              className="flex items-center gap-1.5 text-sm font-semibold text-slate-800"
-            >
-              <Users className="h-4 w-4 text-[#006b67]" aria-hidden="true" />
-              <span>수강 인원수</span>
-            </label>
-            {isTotalStudentsDefault && (
-              <span className="inline-flex items-center rounded-full border border-[#cbd5e1] bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
-                기본값
-              </span>
-            )}
-          </div>
+          <label
+            htmlFor="total-students-input"
+            className="flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+          >
+            <Users className="h-4 w-4 text-[#006b67]" aria-hidden="true" />
+            <span>수강 인원수</span>
+          </label>
           <div className="relative mt-2">
             <input
               id="total-students-input"
               type="text"
               inputMode="numeric"
               autoComplete="off"
+              autoFocus
               value={totalStudentsRaw}
-              onFocus={(e) => {
-                if (isTotalStudentsDefault) {
-                  e.currentTarget.select();
-                }
-              }}
               onChange={(e) => onChangeTotalStudents(e.target.value)}
               aria-invalid={totalStudentsError !== null}
               aria-describedby={totalStudentsError ? 'total-students-error' : 'total-students-help'}
               placeholder="예: 178"
-              className={`w-full rounded-xl border-2 px-11 py-3 text-center text-xl tabular-nums transition-colors duration-150 placeholder:font-normal placeholder:text-slate-500 focus:outline-none ${
-                isTotalStudentsDefault
-                  ? 'font-semibold text-slate-500'
-                  : 'font-bold text-slate-900'
-              } ${
+              className={`w-full rounded-xl border-2 px-11 py-3 text-center text-xl font-bold text-slate-900 tabular-nums transition-colors duration-150 placeholder:font-normal placeholder:text-slate-500 focus:outline-none ${
                 totalStudentsError
                   ? 'border-[#dc2626] bg-[#fef2f2]/60 focus:border-[#dc2626] focus:bg-white focus:ring-4 focus:ring-[#dc2626]/20'
                   : 'border-[#006b67] bg-[#e6f4f1]/45 shadow-xs hover:bg-[#e6f4f1]/75 focus:border-[#00524f] focus:bg-white focus:ring-4 focus:ring-[#006b67]/20'
