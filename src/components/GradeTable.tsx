@@ -1,0 +1,239 @@
+import { useEffect, useRef, useState } from 'react';
+import { Check, Copy } from 'lucide-react';
+import type { GradeDistributionItem, GradeNumber } from '../utils/gradeCalculator';
+import { GRADE_STYLE_MAP } from '../utils/gradeTheme';
+
+interface GradeTableProps {
+  totalStudents: number;
+  distribution: GradeDistributionItem[];
+  assignedGroupsByGrade?: Partial<Record<GradeNumber, number[]>>;
+}
+
+function buildClipboardSummary(
+  totalStudents: number,
+  distribution: GradeDistributionItem[],
+  assignedGroupsByGrade: Partial<Record<GradeNumber, number[]>>,
+): string {
+  const lines = [
+    `[Grade_Split] 5등급 상대평가 산출 결과 (총 ${totalStudents}명)`,
+    '----------------------------------------',
+  ];
+
+  for (const item of distribution) {
+    const groups = assignedGroupsByGrade[item.grade] ?? [];
+    const groupNote = groups.length > 0 ? ` [${groups.map((n) => `${n}번`).join('·')} 동점자 부여]` : '';
+    lines.push(
+      `${item.label} (${item.ratePercent}% / 누적 ${item.cumulativePercent}%): ${item.count}명 (누적 ${item.cumulativeCount}명) | 석차 ${item.rankRangeText}${groupNote}`,
+    );
+  }
+
+  return lines.join('\n');
+}
+
+export function GradeTable({
+  totalStudents,
+  distribution,
+  assignedGroupsByGrade = {},
+}: GradeTableProps) {
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+    };
+  }, []);
+
+  const handleCopyTable = async () => {
+    const summaryText = buildClipboardSummary(totalStudents, distribution, assignedGroupsByGrade);
+    let succeeded = false;
+
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(summaryText);
+        succeeded = true;
+      } catch {
+        succeeded = false;
+      }
+    }
+
+    if (!succeeded) {
+      const textarea = document.createElement('textarea');
+      textarea.value = summaryText;
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      try {
+        succeeded = document.execCommand('copy');
+      } catch {
+        succeeded = false;
+      }
+      document.body.removeChild(textarea);
+    }
+
+    if (succeeded) {
+      setCopied(true);
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+      }
+      timerRef.current = window.setTimeout(() => {
+        setCopied(false);
+      }, 2000);
+    }
+  };
+
+  return (
+    <section
+      aria-labelledby="grade-table-heading"
+      className="overflow-hidden rounded-2xl border border-[#cbd5e1] bg-white"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e2e8f0] bg-[#f1f5f9] px-5 py-3.5 sm:px-6">
+        <div className="flex flex-wrap items-baseline gap-2.5">
+          <h2
+            id="grade-table-heading"
+            className="text-base font-semibold tracking-tight text-slate-900"
+          >
+            등급별 상세 산출표
+          </h2>
+          <span className="text-xs font-medium text-slate-600">누적 비율 반올림 기준</span>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleCopyTable}
+          className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67] ${
+            copied
+              ? 'border-[#a7f3d0] bg-[#ecfdf5] text-[#047857]'
+              : 'border-[#cbd5e1] bg-white text-slate-700 hover:border-[#b2dfdb] hover:bg-[#e6f4f1] hover:text-[#006b67]'
+          }`}
+        >
+          {copied ? (
+            <>
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>복사됨</span>
+            </>
+          ) : (
+            <>
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>결과 복사</span>
+            </>
+          )}
+        </button>
+      </div>
+
+      <p className="border-b border-[#e2e8f0] bg-[#f8fafc] px-5 py-2 text-xs text-slate-600 sm:hidden">
+        좌우로 스크롤하여 전체 열을 확인할 수 있습니다.
+      </p>
+
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[500px] border-collapse text-left text-sm">
+          <thead>
+            <tr className="bg-[#006b67] text-xs font-semibold text-white">
+              <th scope="col" className="border-r border-[#005753] py-3 pr-3 pl-5 sm:pl-6">
+                등급
+              </th>
+              <th scope="col" className="border-r border-[#005753] px-3 py-3 text-right">
+                기준 비율 (누적)
+              </th>
+              <th scope="col" className="border-r border-[#005753] px-3 py-3 text-right">
+                등급 인원
+              </th>
+              <th scope="col" className="border-r border-[#005753] px-3 py-3 text-right">
+                누적 인원
+              </th>
+              <th scope="col" className="py-3 pr-5 pl-3 text-right sm:pr-6">
+                석차 구간
+              </th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-[#e2e8f0]">
+            {distribution.map((item) => {
+              const style = GRADE_STYLE_MAP[item.grade];
+              const assignedGroups = assignedGroupsByGrade[item.grade] ?? [];
+              const isHighlighted = assignedGroups.length > 0;
+              const isEmpty = item.count === 0;
+
+              const groupBadgeLabel =
+                assignedGroups.length === 1
+                  ? `${assignedGroups[0]}번 그룹 부여`
+                  : `${assignedGroups.map((n) => `${n}번`).join('·')} 그룹 부여`;
+
+              return (
+                <tr
+                  key={item.grade}
+                  className={`transition-colors duration-150 ${
+                    isEmpty
+                      ? isHighlighted
+                        ? 'bg-[#e6f4f1]/60 text-slate-500'
+                        : 'bg-slate-50 text-slate-500'
+                      : isHighlighted
+                        ? 'bg-[#e6f4f1]/80 hover:bg-[#d1ebe5]/70'
+                        : 'even:bg-[#e6f4f1]/45 hover:bg-[#d1ebe5]/55'
+                  }`}
+                >
+                  <td className="py-3.5 pr-3 pl-5 sm:pl-6">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center rounded-lg border px-2 py-0.5 text-xs font-semibold tabular-nums ${
+                          isEmpty
+                            ? 'border-slate-300 bg-slate-100 text-slate-600'
+                            : `${style.badgeBg} ${style.badgeText} ${style.badgeBorder}`
+                        }`}
+                      >
+                        {item.label}
+                      </span>
+                      {isHighlighted && (
+                        <span className="inline-flex items-center rounded-full bg-[#006b67] px-2.5 py-0.5 text-xs font-semibold text-white tabular-nums">
+                          {groupBadgeLabel}
+                        </span>
+                      )}
+                    </div>
+                  </td>
+
+                  <td
+                    className={`px-3 py-3.5 text-right tabular-nums ${
+                      isEmpty ? 'text-slate-500' : 'text-slate-700'
+                    }`}
+                  >
+                    <span>{item.ratePercent}%</span>
+                    <span className="ml-1 text-xs text-slate-500">
+                      ({item.cumulativePercent}%)
+                    </span>
+                  </td>
+
+                  <td
+                    className={`px-3 py-3.5 text-right font-semibold tabular-nums ${
+                      isEmpty ? 'text-slate-500' : 'text-slate-900'
+                    }`}
+                  >
+                    {item.count}명
+                  </td>
+
+                  <td
+                    className={`px-3 py-3.5 text-right tabular-nums ${
+                      isEmpty ? 'text-slate-500' : 'text-slate-700'
+                    }`}
+                  >
+                    {item.cumulativeCount}명
+                  </td>
+
+                  <td
+                    className={`py-3.5 pr-5 pl-3 text-right font-medium tabular-nums sm:pr-6 ${
+                      isEmpty ? 'text-slate-500' : 'text-slate-900'
+                    }`}
+                  >
+                    {item.rankRangeText}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  );
+}

@@ -1,0 +1,231 @@
+import { useMemo, useRef, useState } from 'react';
+import { AlertCircle } from 'lucide-react';
+import { InputPanel, type TieGroupDraft } from './components/InputPanel';
+import { SmallClassNotice } from './components/SmallClassNotice';
+import { TieResultCard } from './components/TieResultCard';
+import { DistributionChart } from './components/DistributionChart';
+import { GradeTable } from './components/GradeTable';
+import {
+  calculateGradeDistribution,
+  calculateMultipleTieGrades,
+  getSmallClassNotice,
+  validateTotalStudents,
+  type GradeNumber,
+} from './utils/gradeCalculator';
+
+const DEFAULT_TOTAL_STUDENTS = '178';
+
+export function App() {
+  const [totalStudentsRaw, setTotalStudentsRaw] = useState(DEFAULT_TOTAL_STUDENTS);
+  const [tieGroups, setTieGroups] = useState<TieGroupDraft[]>([]);
+  const nextGroupIdRef = useRef(1);
+
+  const totalValidation = useMemo(
+    () => validateTotalStudents(totalStudentsRaw),
+    [totalStudentsRaw],
+  );
+
+  const distribution = useMemo(() => {
+    if (totalValidation.totalStudents === null) {
+      return null;
+    }
+    return calculateGradeDistribution(totalValidation.totalStudents);
+  }, [totalValidation.totalStudents]);
+
+  const smallClassNotice = useMemo(() => {
+    if (totalValidation.totalStudents === null) {
+      return null;
+    }
+    return getSmallClassNotice(totalValidation.totalStudents);
+  }, [totalValidation.totalStudents]);
+
+  const tieEvaluations = useMemo(() => {
+    if (totalValidation.totalStudents === null || distribution === null) {
+      return [];
+    }
+    return calculateMultipleTieGrades(
+      totalValidation.totalStudents,
+      tieGroups.map((group) => ({
+        id: group.id,
+        tieStartRank: group.tieStartRankRaw,
+        tieCount: group.tieCountRaw,
+      })),
+      distribution,
+    );
+  }, [totalValidation.totalStudents, distribution, tieGroups]);
+
+  const assignedGroupsByGrade = useMemo(() => {
+    const map: Partial<Record<GradeNumber, number[]>> = {};
+    for (const item of tieEvaluations) {
+      if (item.status === 'valid' && item.result !== null) {
+        const grade = item.result.assignedGrade;
+        const list = map[grade] ?? [];
+        list.push(item.groupNumber);
+        map[grade] = list;
+      }
+    }
+    return map;
+  }, [tieEvaluations]);
+
+  const handleAddTieGroup = () => {
+    const total = totalValidation.totalStudents;
+    if (total === null) {
+      return;
+    }
+
+    let maxEndRank = 0;
+    for (const ev of tieEvaluations) {
+      if (ev.tieEndRank !== null && ev.tieEndRank <= total && ev.tieEndRank > maxEndRank) {
+        maxEndRank = ev.tieEndRank;
+      }
+    }
+
+    const suggestedStart = maxEndRank > 0 && maxEndRank < total ? maxEndRank + 1 : 1;
+    const suggestedCount = suggestedStart + 1 <= total ? 2 : 1;
+    const newId = `tie-group-${nextGroupIdRef.current++}`;
+
+    setTieGroups((prev) => [
+      ...prev,
+      {
+        id: newId,
+        tieStartRankRaw: String(suggestedStart),
+        tieCountRaw: String(suggestedCount),
+      },
+    ]);
+  };
+
+  const handleRemoveTieGroup = (id: string) => {
+    setTieGroups((prev) => prev.filter((group) => group.id !== id));
+  };
+
+  const handleChangeTieGroup = (
+    id: string,
+    field: 'tieStartRankRaw' | 'tieCountRaw',
+    value: string,
+  ) => {
+    setTieGroups((prev) =>
+      prev.map((group) => (group.id === id ? { ...group, [field]: value } : group)),
+    );
+  };
+
+  const handleReset = () => {
+    setTotalStudentsRaw(DEFAULT_TOTAL_STUDENTS);
+    setTieGroups([]);
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1f2937]">
+      {/* 상단 헤더 */}
+      <header className="border-b border-[#cbd5e1] bg-white">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <div
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#006b67] text-white"
+              aria-hidden="true"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                className="h-5 w-5"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <rect x="3" y="4" width="18" height="4" rx="1.5" />
+                <rect x="3" y="10" width="12" height="4" rx="1.5" />
+                <rect x="3" y="16" width="7" height="4" rx="1.5" />
+              </svg>
+            </div>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight text-[#006b67] sm:text-xl">
+                Grade_Split
+              </h1>
+              <p className="text-xs text-slate-600 sm:text-sm">
+                2022 개정 교육과정 · 5등급 상대평가 등급 및 동점자 계산기
+              </p>
+            </div>
+          </div>
+
+          <span className="hidden rounded-full border border-[#b2dfdb] bg-[#e6f4f1] px-3 py-1 text-xs font-semibold text-[#006b67] sm:inline-flex">
+            실시간 자동 계산
+          </span>
+        </div>
+      </header>
+
+      {/* 메인 콘텐츠 */}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* 좌측 입력 영역 */}
+          <div className="lg:sticky lg:top-6 lg:col-span-4">
+            <InputPanel
+              totalStudentsRaw={totalStudentsRaw}
+              totalStudentsError={totalValidation.error}
+              tieGroups={tieGroups}
+              tieEvaluations={tieEvaluations}
+              onChangeTotalStudents={setTotalStudentsRaw}
+              onAddTieGroup={handleAddTieGroup}
+              onRemoveTieGroup={handleRemoveTieGroup}
+              onChangeTieGroup={handleChangeTieGroup}
+              onReset={handleReset}
+            />
+          </div>
+
+          {/* 우측 결과 영역 */}
+          <div className="space-y-6 lg:col-span-8">
+            {totalValidation.error || totalValidation.totalStudents === null || distribution === null ? (
+              <section
+                role="alert"
+                className="rounded-2xl border border-[#fca5a5] bg-white p-6 sm:p-8"
+              >
+                <div className="flex items-start gap-3">
+                  <AlertCircle
+                    className="mt-0.5 h-5 w-5 shrink-0 text-[#dc2626]"
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <h2 className="text-base font-semibold text-slate-900">
+                      입력값을 확인해 주세요
+                    </h2>
+                    <p className="mt-1 text-sm leading-relaxed text-[#dc2626]">
+                      {totalValidation.error ?? '수강 인원수를 입력해 주세요.'}
+                    </p>
+                    <p className="mt-2 text-xs text-slate-600">
+                      1 이상의 정수를 입력하면 등급별 인원 분포와 동점자 판정 결과가 즉시 표시됩니다.
+                    </p>
+                  </div>
+                </div>
+              </section>
+            ) : (
+              <>
+                {smallClassNotice && <SmallClassNotice notice={smallClassNotice} />}
+
+                <TieResultCard evaluations={tieEvaluations} />
+
+                <DistributionChart
+                  totalStudents={totalValidation.totalStudents}
+                  distribution={distribution}
+                />
+
+                <GradeTable
+                  totalStudents={totalValidation.totalStudents}
+                  distribution={distribution}
+                  assignedGroupsByGrade={assignedGroupsByGrade}
+                />
+              </>
+            )}
+          </div>
+        </div>
+      </main>
+
+      {/* 하단 참고 각주 */}
+      <footer className="border-t border-[#cbd5e1] bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-4 text-xs text-slate-600 sm:px-6 lg:px-8">
+          계산 기준: 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 및 중간석차백분율 기준.
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+export default App;

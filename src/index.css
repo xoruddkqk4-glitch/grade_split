@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans:
+    "Pretendard Variable",
+    Pretendard,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    Roboto,
+    "Noto Sans KR",
+    sans-serif;
+  --color-primary: #006b67;
+  --color-primary-hover: #00524f;
+  --color-primary-header-border: #005753;
+  --color-primary-light: #e6f4f1;
+  --color-primary-border: #b2dfdb;
+  --color-primary-row-hover: #d1ebe5;
+  --color-accent: #0d9488;
+}
+
+:root {
+  --primary-color: #006b67;
+  --primary-hover: #00524f;
+  --primary-header-border: #005753;
+  --primary-light: #e6f4f1;
+  --primary-border: #b2dfdb;
+  --primary-hover-row: #d1ebe5;
+  --accent-color: #0d9488;
+  --text-main: #1f2937;
+  --text-muted: #64748b;
+  --bg-canvas: #f8fafc;
+  --card-bg: #ffffff;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+    scrollbar-gutter: stable;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--bg-canvas);
+    color: var(--text-main);
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  input,
+  textarea {
+    caret-color: var(--primary-color);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

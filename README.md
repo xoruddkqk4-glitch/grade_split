@@ -1,0 +1,51 @@
+# Grade_Split
+
+고등학교 **2022 개정 교육과정(5등급 상대평가제)** 의 등급별 인원수와 다중 동점자 중간석차 등급을 실시간으로 계산하는 모던 웹앱입니다.
+
+---
+
+## 주요 기능
+
+1. **실시간 5등급 상대평가 인원 산출**
+   - 5등급 누적 비율(`0.10`, `0.34`, `0.66`, `0.90`, `1.00`) × 수강 인원수에 부동소수점 보정 반올림(`Math.round(Number((totalStudents * cumulativeRate).toFixed(10)))`)을 적용해 누적 인원·등급 인원·석차 구간을 계산합니다.
+   - 1~5등급 비율 및 인원수를 가로 누적 막대와 범례, 상세 산출표로 실시간 시각화합니다.
+
+2. **다중 동점자 그룹 입력 및 중간석차 등급 판정**
+   - `동점자 구간 추가` 및 개별 삭제(`×`)로 여러 석차 구간의 동점자 그룹을 동시에 입력할 수 있습니다.
+   - `middleRank = tieStartRank + (tieCount - 1) / 2`, `rawMiddlePercentage = Number(((middleRank / totalStudents) * 100).toFixed(10))`를 계산해 반올림 전 `rawMiddlePercentage` 기준으로 최종 등급을 판정합니다.
+   - 그룹별 개별 범위 초과 및 **그룹 간 석차 구간 겹침**(`"다른 동점자 그룹과 석차 구간이 겹칩니다."`)을 실시간 검증해 오류 그룹의 판정을 중단합니다.
+   - 등급 경계 걸침 여부(`isCrossingBoundary`)를 판별해 안내 문구를 표시합니다.
+
+3. **소규모 과목 예외 안내 및 비활성 행 처리**
+   - `수강 인원수 <= 5`: 경고 배너 및 시·도교육청 소규모 과목 지침 확인 안내.
+   - `6 <= 수강 인원수 <= 14`: 누적 반올림 특성 안내 배지 표시.
+   - 인원이 `0명`인 등급은 석차 구간을 `-`로 표기하고 행을 비활성화(muted) 톤으로 표시합니다.
+
+4. **온라인 교무실 통일 색감 & 접근성(WCAG 2.1 AA) · 편의 기능**
+   - Deep Teal(`#006b67`) · 연한 민트(`#e6f4f1`) 기반의 교무실 도구 통일 테마와 전 등급 흰 글자 5.0:1+ 대비 팔레트.
+   - 모바일 40~44px 터치 타깃, 최소 12px(`text-xs`) 타이포그래피, `tabular-nums`, 새 동점자 그룹 자동 포커스, 상세 산출표 원클릭 복사(`결과 복사`) 지원.
+
+---
+
+## 기술 스택 및 프로젝트 구조
+
+- **Frontend**: React 19, TypeScript 5.8, Vite 6, Tailwind CSS v4 (`@tailwindcss/vite`), Lucide React
+- **주요 경로**:
+  - `src/utils/gradeCalculator.ts`: 순수 계산·검증·소규모 안내·다중 동점자 엔진
+  - `src/utils/gradeCalculator.verify.ts`: 공식 사례 및 엣지 케이스 자가 검증 스크립트
+  - `src/utils/gradeTheme.ts`: 1~5등급 시맨틱 컬러 토큰
+  - `src/components/`: `InputPanel.tsx`, `SmallClassNotice.tsx`, `TieResultCard.tsx`, `DistributionChart.tsx`, `GradeTable.tsx`
+  - `PRODUCT.md`, `DESIGN.md`: 제품 규칙 및 디자인 시스템 규격
+
+---
+
+## 실행 및 검증
+
+```bash
+npm install
+npm run dev         # 개발 서버 실행
+npm run type-check  # TypeScript 정적 타입 검사
+npm run verify      # 공식 사례 및 확장 시나리오 검증
+```
+
+> 계산 기준: 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 및 중간석차백분율 기준.

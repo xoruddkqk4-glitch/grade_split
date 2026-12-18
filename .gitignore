@@ -1,0 +1,14 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+dist-ssr/
+
+# Local environment & OS files
+*.local
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Impeccable local binary executable
+.agents/skills/impeccable/scripts/bin/
