@@ -108,3 +108,10 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `README.md`: 문서 상단에 GitHub Pages 배포 사이트 주소(`https://xoruddkqk4-glitch.github.io/grade_split/`) 링크 추가
 - **검증 결과**:
   - 문서 마크다운 링크 형식 및 대상 배포 URL(`base: '/grade_split/'`) 일치 확인
+
+## [2026-12-18 13:25] 업데이트 이력 (Commit ID: `5659c1e`)
+- **수정 내용**:
+  - `src/components/GradeTable.tsx`: 상세 산출표 `등급` 열 배지 배경색을 `등급별 인원 분포`와 동일한 원색(`style.barBg`) 및 흰색 텍스트로 일치시키고 크기를 `text-sm font-bold`로 확대했으며, 표 헤더와 모든 데이터 셀을 가운데 정렬(`text-center`)로 통일
+- **검증 결과**:
+  - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
