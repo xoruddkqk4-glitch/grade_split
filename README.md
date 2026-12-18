@@ -156,3 +156,10 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `src/App.tsx`: 상단 헤더 우측 래퍼에 `items-stretch`를 적용하고 `실시간 자동 계산` 배지를 `rounded-xl` 및 중앙 정렬 패딩으로 통일해 인접한 출처 메모 박스와 세로 높이·곡률을 일치시킴
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+
+## [2026-12-18 14:59] 업데이트 이력 (Commit ID: `7b09e8f`)
+- **수정 내용**:
+  - `src/App.tsx`, `src/components/InputPanel.tsx`: `isTotalStudentsDefault` 상태를 추가해 초기 기본값(`178`)을 회색(`text-slate-500`)과 `기본값` 배지로 구분하고 포커스 시 자동 전체 선택(`select()`) 지원, `수강 인원수` 및 동점자 숫자 입력창 가운데 정렬(`text-center`), 2px Deep Teal 테두리(`border-2 border-[#006b67]`)와 민트 틴트 배경으로 핵심 입력창 강조
+- **검증 결과**:
+  - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
