@@ -2,6 +2,8 @@
 
 고등학교 **2022 개정 교육과정(5등급 상대평가제)** 의 등급별 인원수와 다중 동점자 중간석차 등급을 실시간으로 계산하는 모던 웹앱입니다.
 
+- **배포 사이트**: [https://xoruddkqk4-glitch.github.io/grade_split/](https://xoruddkqk4-glitch.github.io/grade_split/)
+
 ---
 
 ## 주요 기능
