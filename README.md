@@ -143,3 +143,10 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `src/App.tsx`: 동점자 그룹 수 증가 시 `등급별 상세 산출표`가 아래로 밀리지 않도록 우측 패널 순서를 `등급별 인원 분포` → `등급별 상세 산출표` → `소규모 경고 배너` → `동점자 중간석차 판정 결과`로 재배치
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+
+## [2026-12-18 14:49] 업데이트 이력 (Commit ID: `e19125a`)
+- **수정 내용**:
+  - `src/App.tsx`: 상단 헤더(`실시간 자동 계산` 배지 좌측)에 붉은색 메모 형식의 출처 안내(`고교학점제 홈페이지` 외부 링크: `https://www.hscredit.kr/about/grade?utm`)와 계산 오류 가능성 및 출처 페이지 확인 주의 문구 추가
+- **검증 결과**:
+  - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
