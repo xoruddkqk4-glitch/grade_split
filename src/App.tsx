@@ -228,12 +228,6 @@ export function App() {
                   />
                 )}
 
-                <TieResultCard evaluations={tieEvaluations} />
-
-                {smallClassNotice?.level === 'warning' && (
-                  <SmallClassNotice notice={smallClassNotice} />
-                )}
-
                 {effectiveDistribution && (
                   <GradeTable
                     totalStudents={totalValidation.totalStudents}
@@ -242,6 +236,12 @@ export function App() {
                     hasTieAdjustment={hasTieAdjustment}
                   />
                 )}
+
+                {smallClassNotice?.level === 'warning' && (
+                  <SmallClassNotice notice={smallClassNotice} />
+                )}
+
+                <TieResultCard evaluations={tieEvaluations} />
               </>
             )}
           </div>
