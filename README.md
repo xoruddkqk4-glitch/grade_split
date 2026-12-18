@@ -63,3 +63,13 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `npx tsc --noEmit`, `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit` 모두 오류 없이 통과 (`exit code 0`)
   - `node src/utils/gradeCalculator.verify.ts` 공식 사례(`178명`, `96명/1등/19명`), 소규모 과목(`10명`, `5명`), 다중 동점자(`96명` 2그룹 동시 판정 및 `1~10등`/`8~12등` 중복 오류), 상한(`100,000명`) 검증 전원 통과
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-18 10:58] 업데이트 이력 (Commit ID: `4968f09`)
+- **수정 내용**:
+  - `src/App.tsx`, `src/components/InputPanel.tsx`, `src/components/GradeTable.tsx`: 데스크톱(`lg` 이상) 메인 그리드에 `items-stretch` 및 양쪽 컬럼 `flex flex-col` / `h-full` / `flex-1`을 적용해 좌측 입력 패널과 우측 결과 패널의 세로 길이를 동일하게 정렬
+  - `src/components/InputPanel.tsx`: `수강 인원수` 입력란 상단에 사라지지 않는 눈에 띄는 메모장 형식(`주의사항 · 소규모 과목 안내`)을 상시 표시하도록 추가
+  - `src/App.tsx`: `6~14명` 안내 문구 중복을 방지하고 우측 영역에는 `5명 이하` 경고 배너만 표시하도록 정리
+- **검증 결과**:
+  - `npx tsc --noEmit`, `npx tsc -p tsconfig.app.json --noEmit`, `npx tsc -p tsconfig.node.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `node src/utils/gradeCalculator.verify.ts` 공식 사례 및 확장 시나리오 전원 통과
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
