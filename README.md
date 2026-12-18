@@ -93,3 +93,10 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `src/components/GradeTable.tsx`: 공통 포맷 함수 `formatAssignedGroupLabel`을 추가해 표 내부 `등급` 열의 동점자 배지를 기존 `1번 그룹 부여`에서 `1번 동점자(10등 동점자 20명)` 형식으로 구체화하고, 동일 등급에 복수 동점자 그룹 배정 시 그룹별 배지가 줄바꿈 표시되도록 개선
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+
+## [2026-12-18 11:42] 업데이트 이력 (Commit ID: `cc6d2db`)
+- **수정 내용**:
+  - `src/components/DistributionChart.tsx`: 하단 5등급 범례 카드 배경색을 상단 누적 막대 그래프와 동일한 원색(`style.barBg`: `#006b67`, `#0369a1`, `#4338ca`, `#b45309`, `#475569`) 및 흰색 텍스트(`text-white`)로 일치시키고 중복 원형 점을 제거해 시각 매칭 강화
+- **검증 결과**:
+  - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
