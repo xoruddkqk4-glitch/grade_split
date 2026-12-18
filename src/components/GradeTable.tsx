@@ -16,6 +16,10 @@ interface GradeTableProps {
   hasTieAdjustment?: boolean;
 }
 
+function formatAssignedGroupLabel(group: AssignedTieGroupInfo): string {
+  return `${group.groupNumber}번 동점자(${group.tieStartRank}등 동점자 ${group.tieCount}명)`;
+}
+
 function buildClipboardSummary(
   totalStudents: number,
   distribution: EffectiveGradeDistributionItem[],
@@ -31,11 +35,7 @@ function buildClipboardSummary(
   for (const item of distribution) {
     const groups = assignedGroupsByGrade[item.grade] ?? [];
     const groupNote =
-      groups.length > 0
-        ? ` [${groups
-            .map((g) => `${g.groupNumber}번 동점자(${g.tieStartRank}등 동점자 ${g.tieCount}명)`)
-            .join(', ')}]`
-        : '';
+      groups.length > 0 ? ` [${groups.map(formatAssignedGroupLabel).join(', ')}]` : '';
     const deltaNote =
       item.countDelta !== 0
         ? ` (${item.countDelta > 0 ? `+${item.countDelta}` : item.countDelta})`
@@ -183,11 +183,6 @@ export function GradeTable({
               const isHighlighted = assignedGroups.length > 0;
               const isEmpty = item.count === 0;
 
-              const groupBadgeLabel =
-                assignedGroups.length === 1
-                  ? `${assignedGroups[0].groupNumber}번 그룹 부여`
-                  : `${assignedGroups.map((g) => `${g.groupNumber}번`).join('·')} 그룹 부여`;
-
               return (
                 <tr
                   key={item.grade}
@@ -202,7 +197,7 @@ export function GradeTable({
                   }`}
                 >
                   <td className="py-3.5 pr-3 pl-5 sm:pl-6">
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-1.5">
                       <span
                         className={`inline-flex items-center rounded-lg border px-2 py-0.5 text-xs font-semibold tabular-nums ${
                           isEmpty
@@ -212,11 +207,14 @@ export function GradeTable({
                       >
                         {item.label}
                       </span>
-                      {isHighlighted && (
-                        <span className="inline-flex items-center rounded-full bg-[#006b67] px-2.5 py-0.5 text-xs font-semibold text-white tabular-nums">
-                          {groupBadgeLabel}
+                      {assignedGroups.map((group) => (
+                        <span
+                          key={group.groupNumber}
+                          className="inline-flex items-center rounded-full bg-[#006b67] px-2.5 py-0.5 text-xs font-semibold text-white tabular-nums"
+                        >
+                          {formatAssignedGroupLabel(group)}
                         </span>
-                      )}
+                      ))}
                     </div>
                   </td>
 
