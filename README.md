@@ -137,3 +137,9 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-18 14:07] 업데이트 이력 (Commit ID: `fae2926`)
+- **수정 내용**:
+  - `src/App.tsx`: 동점자 그룹 수 증가 시 `등급별 상세 산출표`가 아래로 밀리지 않도록 우측 패널 순서를 `등급별 인원 분포` → `등급별 상세 산출표` → `소규모 경고 배너` → `동점자 중간석차 판정 결과`로 재배치
+- **검증 결과**:
+  - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
