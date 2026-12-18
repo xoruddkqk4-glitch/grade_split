@@ -163,3 +163,10 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-18 15:06] 업데이트 이력 (Commit ID: `2e159c2`)
+- **수정 내용**:
+  - `src/App.tsx`, `src/components/InputPanel.tsx`: 초기 `DEFAULT_TOTAL_STUDENTS`를 `''`로 변경해 첫 화면 및 초기화 시 `예: 178` 회색 플레이스홀더와 입력 유도 안내 화면이 표시되도록 개선하고, 수강 인원수 입력창에 `autoFocus`를 적용해 진입 즉시 입력 가능하도록 처리
+- **검증 결과**:
+  - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
