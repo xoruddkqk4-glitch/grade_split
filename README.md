@@ -123,3 +123,10 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-18 13:41] 업데이트 이력 (Commit ID: `e895076`)
+- **수정 내용**:
+  - `src/components/GradeTable.tsx`: 기존 하단 서브 행(대안 1)에서 `5659c1e` 기준으로 복원 후 대안 3 적용 — 맨 좌측 1열에 `동점자` 전용 열을 배치한 고정 6열(`동점자 28% / 등급 13% / 기준 비율 17% / 등급 인원 15% / 누적 인원 12% / 석차 구간 15%`, `table-fixed` + `whitespace-nowrap`) 구조로 변경하고, 복수 동점자 배지를 세로 스택(`flex-col`)으로 표시해 표 틀이 변형되지 않도록 개선
+- **검증 결과**:
+  - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
