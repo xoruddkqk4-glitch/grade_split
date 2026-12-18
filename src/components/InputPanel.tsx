@@ -10,6 +10,7 @@ export interface TieGroupDraft {
 
 interface InputPanelProps {
   totalStudentsRaw: string;
+  isTotalStudentsDefault: boolean;
   totalStudentsError: string | null;
   tieGroups: TieGroupDraft[];
   tieEvaluations: TieGroupEvaluation[];
@@ -26,6 +27,7 @@ interface InputPanelProps {
 
 export function InputPanel({
   totalStudentsRaw,
+  isTotalStudentsDefault,
   totalStudentsError,
   tieGroups,
   tieEvaluations,
@@ -35,7 +37,8 @@ export function InputPanel({
   onChangeTieGroup,
   onReset,
 }: InputPanelProps) {
-  const isDefaultState = totalStudentsRaw === '178' && tieGroups.length === 0;
+  const isDefaultState =
+    isTotalStudentsDefault && totalStudentsRaw === '178' && tieGroups.length === 0;
   const prevGroupCountRef = useRef(tieGroups.length);
   const rankInputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
 
@@ -98,13 +101,20 @@ export function InputPanel({
 
         {/* 수강 인원수 */}
         <div>
-          <label
-            htmlFor="total-students-input"
-            className="flex items-center gap-1.5 text-sm font-medium text-slate-800"
-          >
-            <Users className="h-4 w-4 text-[#006b67]" aria-hidden="true" />
-            <span>수강 인원수</span>
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="total-students-input"
+              className="flex items-center gap-1.5 text-sm font-semibold text-slate-800"
+            >
+              <Users className="h-4 w-4 text-[#006b67]" aria-hidden="true" />
+              <span>수강 인원수</span>
+            </label>
+            {isTotalStudentsDefault && (
+              <span className="inline-flex items-center rounded-full border border-[#cbd5e1] bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600">
+                기본값
+              </span>
+            )}
+          </div>
           <div className="relative mt-2">
             <input
               id="total-students-input"
@@ -112,17 +122,26 @@ export function InputPanel({
               inputMode="numeric"
               autoComplete="off"
               value={totalStudentsRaw}
+              onFocus={(e) => {
+                if (isTotalStudentsDefault) {
+                  e.currentTarget.select();
+                }
+              }}
               onChange={(e) => onChangeTotalStudents(e.target.value)}
               aria-invalid={totalStudentsError !== null}
               aria-describedby={totalStudentsError ? 'total-students-error' : 'total-students-help'}
               placeholder="예: 178"
-              className={`w-full rounded-xl border bg-white py-2.5 pr-11 pl-3.5 text-base font-semibold text-slate-900 tabular-nums transition-colors duration-150 placeholder:font-normal placeholder:text-slate-500 focus:outline-none ${
+              className={`w-full rounded-xl border-2 px-11 py-3 text-center text-xl tabular-nums transition-colors duration-150 placeholder:font-normal placeholder:text-slate-500 focus:outline-none ${
+                isTotalStudentsDefault
+                  ? 'font-semibold text-slate-500'
+                  : 'font-bold text-slate-900'
+              } ${
                 totalStudentsError
-                  ? 'border-[#dc2626] focus:border-[#dc2626] focus:ring-3 focus:ring-[#dc2626]/15'
-                  : 'border-[#cbd5e1] hover:border-slate-400 focus:border-[#006b67] focus:ring-3 focus:ring-[#006b67]/15'
+                  ? 'border-[#dc2626] bg-[#fef2f2]/60 focus:border-[#dc2626] focus:bg-white focus:ring-4 focus:ring-[#dc2626]/20'
+                  : 'border-[#006b67] bg-[#e6f4f1]/45 shadow-xs hover:bg-[#e6f4f1]/75 focus:border-[#00524f] focus:bg-white focus:ring-4 focus:ring-[#006b67]/20'
               }`}
             />
-            <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm font-medium text-slate-600">
+            <span className="pointer-events-none absolute inset-y-0 right-3.5 flex items-center text-sm font-semibold text-[#006b67]">
               명
             </span>
           </div>
@@ -291,7 +310,7 @@ export function InputPanel({
                             aria-invalid={hasStartRankIssue}
                             aria-describedby={errorMessages.length > 0 ? errorId : undefined}
                             placeholder="예: 1"
-                            className={`w-full rounded-lg border bg-white py-2 pr-8 pl-2.5 text-sm font-semibold text-slate-900 tabular-nums transition-colors duration-150 placeholder:font-normal placeholder:text-slate-500 focus:outline-none ${
+                            className={`w-full rounded-lg border bg-white px-8 py-2 text-center text-sm font-semibold text-slate-900 tabular-nums transition-colors duration-150 placeholder:font-normal placeholder:text-slate-500 focus:outline-none ${
                               hasStartRankIssue
                                 ? 'border-[#dc2626] focus:border-[#dc2626] focus:ring-2 focus:ring-[#dc2626]/15'
                                 : 'border-[#cbd5e1] hover:border-slate-400 focus:border-[#006b67] focus:ring-2 focus:ring-[#006b67]/15'
@@ -323,7 +342,7 @@ export function InputPanel({
                             aria-invalid={hasCountIssue}
                             aria-describedby={errorMessages.length > 0 ? errorId : undefined}
                             placeholder="0"
-                            className={`w-full rounded-lg border bg-white py-2 pr-8 pl-2.5 text-sm font-semibold text-slate-900 tabular-nums transition-colors duration-150 placeholder:font-normal placeholder:text-slate-500 focus:outline-none ${
+                            className={`w-full rounded-lg border bg-white px-8 py-2 text-center text-sm font-semibold text-slate-900 tabular-nums transition-colors duration-150 placeholder:font-normal placeholder:text-slate-500 focus:outline-none ${
                               hasCountIssue
                                 ? 'border-[#dc2626] focus:border-[#dc2626] focus:ring-2 focus:ring-[#dc2626]/15'
                                 : 'border-[#cbd5e1] hover:border-slate-400 focus:border-[#006b67] focus:ring-2 focus:ring-[#006b67]/15'

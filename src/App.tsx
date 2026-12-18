@@ -18,6 +18,7 @@ const DEFAULT_TOTAL_STUDENTS = '178';
 
 export function App() {
   const [totalStudentsRaw, setTotalStudentsRaw] = useState(DEFAULT_TOTAL_STUDENTS);
+  const [isTotalStudentsDefault, setIsTotalStudentsDefault] = useState(true);
   const [tieGroups, setTieGroups] = useState<TieGroupDraft[]>([]);
   const nextGroupIdRef = useRef(1);
 
@@ -129,8 +130,14 @@ export function App() {
     );
   };
 
+  const handleChangeTotalStudents = (value: string) => {
+    setTotalStudentsRaw(value);
+    setIsTotalStudentsDefault(false);
+  };
+
   const handleReset = () => {
     setTotalStudentsRaw(DEFAULT_TOTAL_STUDENTS);
+    setIsTotalStudentsDefault(true);
     setTieGroups([]);
   };
 
@@ -207,10 +214,11 @@ export function App() {
           <div className="flex flex-col lg:col-span-4">
             <InputPanel
               totalStudentsRaw={totalStudentsRaw}
+              isTotalStudentsDefault={isTotalStudentsDefault}
               totalStudentsError={totalValidation.error}
               tieGroups={tieGroups}
               tieEvaluations={tieEvaluations}
-              onChangeTotalStudents={setTotalStudentsRaw}
+              onChangeTotalStudents={handleChangeTotalStudents}
               onAddTieGroup={handleAddTieGroup}
               onRemoveTieGroup={handleRemoveTieGroup}
               onChangeTieGroup={handleChangeTieGroup}
