@@ -168,7 +168,7 @@ export function App() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-stretch gap-2.5">
             <aside
               aria-label="참고 출처"
               className="flex items-start gap-2 rounded-xl border border-[#fca5a5] bg-[#fef2f2] px-3.5 py-2 text-xs text-[#991b1b]"
@@ -193,7 +193,7 @@ export function App() {
               </div>
             </aside>
 
-            <span className="hidden rounded-full border border-[#b2dfdb] bg-[#e6f4f1] px-3 py-1 text-xs font-semibold text-[#006b67] sm:inline-flex">
+            <span className="hidden items-center justify-center rounded-xl border border-[#b2dfdb] bg-[#e6f4f1] px-3.5 py-2 text-xs font-semibold text-[#006b67] sm:inline-flex">
               실시간 자동 계산
             </span>
           </div>
