@@ -130,3 +130,10 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-18 13:48] 업데이트 이력 (Commit ID: `f56b4c0`)
+- **수정 내용**:
+  - `src/components/GradeTable.tsx`: 고정 6열(`table-fixed`) 구조를 유지하면서 맨 앞의 `동점자` 열을 `석차 구간` 오른쪽(맨 끝)으로 이동해 `등급 · 기준 비율(누적) · 등급 인원 · 누적 인원 · 석차 구간 · 동점자` 순서로 재배치
+- **검증 결과**:
+  - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
