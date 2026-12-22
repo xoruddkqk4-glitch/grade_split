@@ -74,21 +74,51 @@
 }
 
 @media print {
-  html,
-  body {
+  html {
+    font-size: 16px !important;
+    width: 100% !important;
+    height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
     background-color: #ffffff !important;
+    overflow: visible !important;
+    scrollbar-gutter: auto !important;
+    -webkit-text-size-adjust: 100% !important;
+    text-size-adjust: 100% !important;
+  }
+
+  body {
+    width: 100% !important;
     min-height: 0 !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background-color: #ffffff !important;
+    overflow: visible !important;
     scrollbar-gutter: auto !important;
   }
 
+  #root {
+    width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+
   .print-sheet {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
 
   .print-page {
+    box-sizing: border-box !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
     break-inside: avoid;
     page-break-inside: avoid;
   }

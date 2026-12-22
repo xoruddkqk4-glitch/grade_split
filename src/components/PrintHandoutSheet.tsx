@@ -59,7 +59,7 @@ const DENSITY_STYLES: Record<
   },
   compact: {
     gridGap: 'gap-1.5',
-    blockPad: 'px-2 py-1.5',
+    blockPad: 'px-2 py-1',
     titleText: 'text-sm font-extrabold',
     metaText: 'text-[10px]',
     stripGap: 'gap-1',
@@ -80,7 +80,7 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
       document.head.appendChild(styleEl);
     }
 
-    styleEl.textContent = `@page { size: A4 ${orientation}; margin: 10mm; }`;
+    styleEl.textContent = `@page { size: A4 ${orientation}; margin: 0; }`;
 
     return () => {
       const existing = document.getElementById(PRINT_PAGE_STYLE_ID);
@@ -110,11 +110,11 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
 
     return (
       <div className="print-sheet hidden bg-white text-slate-900 print:block">
-        <article className="print-page flex min-h-[268mm] max-h-[274mm] flex-col justify-between bg-white">
-          <div className="space-y-6">
+        <article className="print-page mx-auto flex min-h-[258mm] max-h-[270mm] w-full flex-col justify-between bg-white px-[17mm] py-[16mm]">
+          <div className="space-y-5">
             {/* 상단 문서 헤더 */}
             <header className="flex items-end justify-between gap-4 border-b-2 border-[#006b67] pb-4">
-              <div>
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="inline-flex items-center rounded-lg border border-[#b2dfdb] bg-[#e6f4f1] px-2.5 py-0.5 text-xs font-semibold text-[#00524f]">
                     교과용 유인물 · A4 세로
@@ -131,7 +131,7 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                 </p>
               </div>
 
-              <div className="flex shrink-0 items-center gap-4 rounded-xl border border-slate-400 bg-slate-50 px-4 py-3 text-right tabular-nums">
+              <div className="flex shrink-0 items-center gap-3 rounded-xl border border-slate-400 bg-slate-50 px-3.5 py-2.5 text-right tabular-nums">
                 <div>
                   <p className="text-xs font-medium text-slate-600">총 수강 인원</p>
                   <p className="text-xl font-bold text-slate-900">{payload.totalStudents}명</p>
@@ -166,21 +166,21 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                 })}
               </div>
 
-              <div className="mt-3 grid grid-cols-5 gap-2.5">
+              <div className="mt-3 grid grid-cols-5 gap-2">
                 {distribution.map((item) => {
                   const style = GRADE_STYLE_MAP[item.grade];
                   const isEmpty = item.count === 0;
                   return (
                     <div
                       key={item.grade}
-                      className={`flex flex-col gap-1.5 rounded-xl border border-black/15 px-3 py-3 ${style.barBg} ${style.barText} ${
+                      className={`flex min-w-0 flex-col gap-1.5 overflow-hidden rounded-xl border border-black/15 px-2.5 py-2.5 ${style.barBg} ${style.barText} ${
                         isEmpty ? 'opacity-55' : ''
                       }`}
                     >
                       <span className="text-xs font-semibold text-white">{item.label}</span>
-                      <div className="flex items-baseline justify-between gap-1 text-white tabular-nums">
-                        <span className="text-base font-bold">{item.count}명</span>
-                        <span className="text-xs font-normal opacity-95">
+                      <div className="flex flex-wrap items-baseline justify-between gap-x-1 gap-y-0.5 text-white tabular-nums">
+                        <span className="text-sm font-bold">{item.count}명</span>
+                        <span className="text-[11px] font-normal opacity-95">
                           ({item.actualPercent.toFixed(1)}%)
                         </span>
                       </div>
@@ -203,11 +203,11 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                 </colgroup>
                 <thead>
                   <tr className="bg-[#006b67] text-xs font-bold text-white">
-                    <th className="border border-slate-700 px-3 py-3">등급</th>
-                    <th className="border border-slate-700 px-3 py-3">기준 비율 (누적)</th>
-                    <th className="border border-slate-700 px-3 py-3">등급 인원</th>
-                    <th className="border border-slate-700 px-3 py-3">누적 인원</th>
-                    <th className="border border-slate-700 px-3 py-3">등급별 등수</th>
+                    <th className="border border-slate-700 px-2.5 py-2.5">등급</th>
+                    <th className="border border-slate-700 px-2.5 py-2.5">기준 비율 (누적)</th>
+                    <th className="border border-slate-700 px-2.5 py-2.5">등급 인원</th>
+                    <th className="border border-slate-700 px-2.5 py-2.5">누적 인원</th>
+                    <th className="border border-slate-700 px-2.5 py-2.5">등급별 등수</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -219,7 +219,7 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                         key={item.grade}
                         className={isEmpty ? 'bg-slate-100 text-slate-500' : 'even:bg-[#e6f4f1]/40'}
                       >
-                        <td className="border border-slate-400 px-3 py-3.5">
+                        <td className="border border-slate-400 px-2.5 py-3">
                           <span
                             className={`inline-flex items-center rounded-lg border border-black/15 px-3 py-1 text-xs font-bold ${
                               isEmpty
@@ -230,17 +230,17 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                             {item.label}
                           </span>
                         </td>
-                        <td className="border border-slate-400 px-3 py-3.5 tabular-nums">
+                        <td className="border border-slate-400 px-2.5 py-3 tabular-nums">
                           {item.ratePercent}%{' '}
                           <span className="text-xs text-slate-600">({item.cumulativePercent}%)</span>
                         </td>
-                        <td className="border border-slate-400 px-3 py-3.5 font-semibold text-slate-900 tabular-nums">
+                        <td className="border border-slate-400 px-2.5 py-3 font-semibold text-slate-900 tabular-nums">
                           {item.count}명
                         </td>
-                        <td className="border border-slate-400 px-3 py-3.5 tabular-nums">
+                        <td className="border border-slate-400 px-2.5 py-3 tabular-nums">
                           {item.cumulativeCount}명
                         </td>
-                        <td className="border border-slate-400 px-3 py-3.5 text-base font-bold text-slate-900 tabular-nums">
+                        <td className="border border-slate-400 px-2.5 py-3 text-base font-bold text-slate-900 tabular-nums">
                           {item.rankRangeText}
                         </td>
                       </tr>
@@ -266,8 +266,10 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
             <p>
               ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준.
             </p>
-            <p className="mt-1 font-semibold text-slate-900">
-              ※ {HANDOUT_TIE_DISCLAIMER}
+            <p className="mt-1.5 leading-relaxed">
+              <mark className="box-decoration-clone rounded bg-[#fff23b] px-1.5 py-0.5 font-bold text-slate-950">
+                ※ {HANDOUT_TIE_DISCLAIMER}
+              </mark>
             </p>
             <p className="mt-1 text-[11px] text-slate-600">
               출처: 고교학점제 홈페이지 (https://www.hscredit.kr/about/grade) · 실제 학교생활기록부
@@ -284,7 +286,10 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
   const layout = getClassGridLayout(payload.orientation, payload.subjectsPerPage);
   const stripTemplate = getGradeStripGridTemplate(layout.cols);
   const densityStyle = DENSITY_STYLES[layout.density];
-  const pageHeightClass = payload.orientation === 'portrait' ? 'h-[272mm]' : 'h-[185mm]';
+  const pageHeightClass =
+    payload.orientation === 'portrait'
+      ? 'h-[270mm] px-[16mm] py-[14mm]'
+      : 'h-[186mm] px-[16mm] py-[13mm]';
   const classTitle = formatClassDisplayTitle(payload.gradeLevel, payload.className);
 
   return (
@@ -296,18 +301,18 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
         return (
           <article
             key={`page-${pageIndex}`}
-            className={`print-page flex flex-col justify-between bg-white ${pageHeightClass} ${
+            className={`print-page mx-auto flex w-full flex-col justify-between bg-white ${pageHeightClass} ${
               !isLastPage ? 'print-page-break' : ''
             }`}
           >
-            <div className="flex min-h-0 flex-1 flex-col gap-3">
+            <div className="flex min-h-0 flex-1 flex-col gap-2.5">
               {/* 1. 페이지 최상단 헤더 */}
               <header className="flex items-end justify-between gap-4 border-b-2 border-[#006b67] pb-2">
-                <div>
+                <div className="min-w-0">
                   <p className="text-xs font-bold text-[#006b67] tabular-nums">
                     {academicTermLabel}
                   </p>
-                  <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
+                  <h1 className="truncate text-xl font-extrabold tracking-tight text-slate-900">
                     {classTitle} 교과별 5등급 등수 안내
                   </h1>
                 </div>
@@ -323,7 +328,7 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
 
               {/* 2. 공통 5등급 가로 누적 막대 (첫 번째 첨부 이미지 형식) */}
               <div
-                className="grid h-9 w-full shrink-0 overflow-hidden rounded-xl border border-slate-500"
+                className="grid h-8 w-full shrink-0 overflow-hidden rounded-xl border border-slate-500"
                 style={{ gridTemplateColumns: '10fr 24fr 32fr 24fr 10fr' }}
               >
                 {GRADE_DEFINITIONS.map((def) => {
@@ -358,7 +363,7 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                       key={subject.id}
                       className={`flex flex-col rounded-xl border border-slate-400 bg-white ${densityStyle.blockPad}`}
                     >
-                      <div className="mb-2 flex items-baseline justify-between gap-2">
+                      <div className="mb-1.5 flex items-baseline justify-between gap-2">
                         <h2
                           className={`truncate tracking-tight text-slate-950 ${densityStyle.titleText}`}
                         >
@@ -430,8 +435,10 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
 
             {/* 4. 페이지 하단 각주 */}
             <footer className="mt-2 shrink-0 border-t border-slate-400 pt-1.5 text-[11px] leading-snug text-slate-700">
-              <p className="font-semibold text-slate-900">
-                ※ {HANDOUT_TIE_DISCLAIMER}
+              <p className="leading-snug">
+                <mark className="box-decoration-clone rounded bg-[#fff23b] px-1 py-0.5 font-bold text-slate-950">
+                  ※ {HANDOUT_TIE_DISCLAIMER}
+                </mark>
               </p>
               <p className="mt-0.5 text-[10px] text-slate-600">
                 <span>

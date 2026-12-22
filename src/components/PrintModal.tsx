@@ -636,8 +636,10 @@ export function PrintModal({
                     })}
                   </div>
 
-                  <p className="mt-3 border-t border-slate-200 pt-2 text-xs font-medium text-slate-700">
-                    ※ {HANDOUT_TIE_DISCLAIMER}
+                  <p className="mt-3 border-t border-slate-200 pt-2 text-xs leading-relaxed">
+                    <mark className="box-decoration-clone rounded bg-[#fff23b] px-1.5 py-0.5 font-bold text-slate-950">
+                      ※ {HANDOUT_TIE_DISCLAIMER}
+                    </mark>
                   </p>
                 </div>
               )}
@@ -1130,8 +1132,10 @@ export function PrintModal({
 
                           {/* 미리보기 푸터 */}
                           <div className="mt-1.5 shrink-0 border-t border-slate-300 pt-1 text-[7.5px] leading-tight text-slate-600">
-                            <p className="font-semibold text-slate-800">
-                              ※ {HANDOUT_TIE_DISCLAIMER}
+                            <p>
+                              <mark className="box-decoration-clone rounded-sm bg-[#fff23b] px-1 py-0.5 font-bold text-slate-950">
+                                ※ {HANDOUT_TIE_DISCLAIMER}
+                              </mark>
                             </p>
                             <p className="mt-0.5 text-[7px] text-slate-500">
                               ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준.
