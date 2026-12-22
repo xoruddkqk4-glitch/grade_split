@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { AlertCircle, Equal, Plus, RotateCcw, StickyNote, Users, X } from 'lucide-react';
+import { AlertCircle, Equal, ExternalLink, Plus, RotateCcw, StickyNote, Users, X } from 'lucide-react';
 import type { TieGroupEvaluation } from '../utils/gradeCalculator';
 
 export interface TieGroupDraft {
@@ -72,29 +72,60 @@ export function InputPanel({
       </div>
 
       <div className="mt-5 flex flex-1 flex-col gap-5">
-        {/* 상시 고정 메모장 주의사항 */}
-        <aside
-          role="note"
-          aria-label="소규모 과목 주의사항"
-          className="overflow-hidden rounded-xl border border-[#f59e0b]/50 bg-[#fffbeb]"
-        >
-          <div className="flex items-center gap-1.5 border-b border-[#fde68a] bg-[#fef3c7] px-3.5 py-2">
-            <StickyNote className="h-4 w-4 shrink-0 text-[#b45309]" aria-hidden="true" />
-            <span className="text-xs font-bold tracking-tight text-[#92400e]">
-              주의사항 · 소규모 과목 안내
-            </span>
-          </div>
-          <div className="space-y-1.5 px-3.5 py-3">
-            <p className="text-xs font-semibold leading-relaxed text-[#78350f]">
-              소규모 과목 안내: 누적 반올림 특성상 특정 등급이 0명이 되거나 백분율 경계와 미세한
-              차이가 발생할 수 있습니다.
-            </p>
-            <p className="text-xs leading-relaxed text-[#92400e]">
-              ※ 실제 학교생활기록부 성적 산출 시 소인수 과목 기준은 소속 시·도교육청 학업성적관리
-              시행지침을 따릅니다.
-            </p>
-          </div>
-        </aside>
+        <div className="space-y-3">
+          {/* 상시 고정 참고 출처 안내 */}
+          <aside
+            aria-label="참고 출처"
+            className="overflow-hidden rounded-xl border border-[#fca5a5] bg-[#fef2f2]"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-[#fecaca] bg-[#fee2e2] px-3.5 py-2">
+              <div className="flex items-center gap-1.5">
+                <StickyNote className="h-4 w-4 shrink-0 text-[#dc2626]" aria-hidden="true" />
+                <span className="text-xs font-bold tracking-tight text-[#991b1b]">
+                  참고 출처
+                </span>
+              </div>
+              <a
+                href="https://www.hscredit.kr/about/grade?utm"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-bold text-[#b91c1c] underline decoration-[#ef4444]/60 underline-offset-2 transition-colors duration-150 hover:text-[#7f1d1d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc2626]"
+              >
+                <span>고교학점제 홈페이지</span>
+                <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              </a>
+            </div>
+            <div className="px-3.5 py-2.5">
+              <p className="text-xs font-semibold leading-relaxed text-[#991b1b]">
+                본 계산 결과는 오류가 있을 수 있으니, 정확한 기준은 출처 페이지 내용을 꼭 확인하세요.
+              </p>
+            </div>
+          </aside>
+
+          {/* 상시 고정 메모장 주의사항 */}
+          <aside
+            role="note"
+            aria-label="소규모 과목 주의사항"
+            className="overflow-hidden rounded-xl border border-[#f59e0b]/50 bg-[#fffbeb]"
+          >
+            <div className="flex items-center gap-1.5 border-b border-[#fde68a] bg-[#fef3c7] px-3.5 py-2">
+              <StickyNote className="h-4 w-4 shrink-0 text-[#b45309]" aria-hidden="true" />
+              <span className="text-xs font-bold tracking-tight text-[#92400e]">
+                주의사항 · 소규모 과목 안내
+              </span>
+            </div>
+            <div className="space-y-1.5 px-3.5 py-3">
+              <p className="text-xs font-semibold leading-relaxed text-[#78350f]">
+                소규모 과목 안내: 누적 반올림 특성상 특정 등급이 0명이 되거나 백분율 경계와 미세한
+                차이가 발생할 수 있습니다.
+              </p>
+              <p className="text-xs leading-relaxed text-[#92400e]">
+                ※ 실제 학교생활기록부 성적 산출 시 소인수 과목 기준은 소속 시·도교육청 학업성적관리
+                시행지침을 따릅니다.
+              </p>
+            </div>
+          </aside>
+        </div>
 
         {/* 수강 인원수 */}
         <div>

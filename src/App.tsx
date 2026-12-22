@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { AlertCircle, ExternalLink, Printer, StickyNote } from 'lucide-react';
+import { AlertCircle, ArrowRight, Printer, Sparkles } from 'lucide-react';
 import { InputPanel, type TieGroupDraft } from './components/InputPanel';
 import { SmallClassNotice } from './components/SmallClassNotice';
 import { TieResultCard } from './components/TieResultCard';
@@ -185,27 +185,23 @@ export function App() {
 
           <div className="flex flex-wrap items-stretch gap-2.5">
             <aside
-              aria-label="참고 출처"
-              className="flex items-start gap-2 rounded-xl border border-[#fca5a5] bg-[#fef2f2] px-3.5 py-2 text-xs text-[#991b1b]"
+              aria-label="유인물 출력 안내"
+              className="flex items-center gap-2.5 rounded-xl border border-[#86efac] bg-[#ecfdf5] px-3.5 py-2 text-xs text-[#065f46]"
             >
-              <StickyNote className="mt-0.5 h-4 w-4 shrink-0 text-[#dc2626]" aria-hidden="true" />
+              <Sparkles className="h-4 w-4 shrink-0 text-[#059669]" aria-hidden="true" />
               <div className="leading-snug">
-                <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
-                  <span className="font-bold text-[#991b1b]">출처</span>
-                  <a
-                    href="https://www.hscredit.kr/about/grade?utm"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 font-bold text-[#b91c1c] underline decoration-[#ef4444]/60 underline-offset-2 transition-colors duration-150 hover:text-[#7f1d1d] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#dc2626]"
-                  >
-                    <span>고교학점제 홈페이지</span>
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                  </a>
-                </div>
-                <p className="mt-0.5 font-semibold text-[#991b1b]">
-                  본 계산 결과는 오류가 있을 수 있으니, 정확한 기준은 출처 페이지 내용을 꼭 확인하세요.
+                <p className="font-bold text-[#064e3b]">
+                  교실 게시용 5등급 안내표, 바로 출력해 보세요!
+                </p>
+                <p className="mt-0.5 font-medium text-[#047857]">
+                  오른쪽 <strong className="font-bold text-[#064e3b]">‘유인물 출력’</strong> 버튼으로
+                  교과별·학급별 등수표를 A4 출력해 교실에 바로 게시할 수 있습니다.
                 </p>
               </div>
+              <ArrowRight
+                className="hidden h-4 w-4 shrink-0 text-[#059669] sm:block"
+                aria-hidden="true"
+              />
             </aside>
 
             <button
