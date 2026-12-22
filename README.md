@@ -28,7 +28,7 @@
    - 모바일 40~44px 터치 타깃, 최소 12px(`text-xs`) 타이포그래피, `tabular-nums`, 새 동점자 그룹 자동 포커스, 상세 산출표 원클릭 복사(`결과 복사`) 지원.
 
 5. **교과용 · 학급용 유인물 출력 (표준 5등급 기준 · 동점자 미반영)**
-   - 상단 헤더의 `유인물 출력` 버튼을 통해 **교과용 유인물**(A4 세로 1장 1교과)과 **학급용 유인물**(A4 세로/가로 다중 페이지)을 선택해 출력/PDF 저장할 수 있습니다.
+   - 상단 헤더의 `유인물 출력` 버튼을 통해 **교과용 유인물**(A4 세로 1장 1교과)과 **학급용 유인물**(A4 세로/가로 다중 페이지)에 학년도·학년·학기 정보를 포함해 출력/PDF 저장할 수 있습니다.
    - 학급용 유인물은 학급명 입력 시 활성화되는 `n×2` 교과·인원수 표(Enter 자동 행 추가, 엑셀 2열 붙여넣기 지원)와 방향·페이지당 교과목 수(`1, 2, 3, 4, 6, 8, 10개`) 설정을 제공합니다.
    - 학급용 페이지 최상단에 공통 5등급 가로 누적 막대(`10% · 24% · 32% · 24% · 10%`)를 배치하고, 과목별 정보는 등급 비율에 비례하는 가로 길이의 5등급 컬러 카드 스트립에 등수 중심으로 표시합니다.
 
@@ -189,3 +189,15 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
   - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
   - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
+
+## [2026-12-22 23:55] 업데이트 이력 (Commit ID: `94994b8`)
+- **수정 내용**:
+  - `src/utils/printHandout.ts`, `src/utils/printHandout.verify.ts`: `SchoolGradeLevel`(`1|2|3`), `SchoolSemester`(`1|2`) 타입과 인쇄 헤더 포맷 헬퍼(`formatAcademicTermLabel`, `formatClassDisplayTitle`) 및 단위 검증 추가
+  - `src/components/PrintModal.tsx`: 교과용·학급용 유인물 상단에 학년도(텍스트 입력)·학년(`1, 2, 3` 단수 버튼)·학기(`1, 2` 단수 버튼) 입력 추가, `n×2` 테이블 `table-fixed` + `8% / 42% / 42% / 8%`로 교과명·수강 인원수 열 너비 동일화
+  - `/impeccable-all` 25대 전수 감사 반영(`src/components/PrintModal.tsx`, `src/components/PrintHandoutSheet.tsx`, `DESIGN.md`, `.plans/implementation_plan.md`): 학급용 4단계 중복 `AcademicTermFields` 버그 제거, `placeholder:text-slate-500` 명도 대비 보정, 터치 타깃 `min-h-10`~`min-h-11` 및 삭제 버튼 `h-10 w-10 sm:h-9 sm:w-9` 확대, 모달 배경 스크롤 잠금·`tabpanel`/`aria-pressed`·학년도 인라인 `role="alert"` 보강, 화면 UI `12px`(`text-xs`) 하한 및 3단계 곡률(`rounded-lg`)·표준 패딩(`py-0.5`) 통일, `DESIGN.md` `Colors`/`Components` 섹션 보강
+- **검증 결과**:
+  - `npm run type-check` 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+  - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+  - `impeccable doctor` `DESIGN.md` 커버리지 경고 해소 확인
