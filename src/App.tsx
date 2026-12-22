@@ -1,10 +1,12 @@
 import { useMemo, useRef, useState } from 'react';
-import { AlertCircle, ExternalLink, StickyNote } from 'lucide-react';
+import { AlertCircle, ExternalLink, Printer, StickyNote } from 'lucide-react';
 import { InputPanel, type TieGroupDraft } from './components/InputPanel';
 import { SmallClassNotice } from './components/SmallClassNotice';
 import { TieResultCard } from './components/TieResultCard';
 import { DistributionChart } from './components/DistributionChart';
 import { GradeTable, type AssignedTieGroupInfo } from './components/GradeTable';
+import { PrintModal } from './components/PrintModal';
+import { PrintHandoutSheet } from './components/PrintHandoutSheet';
 import {
   calculateEffectiveGradeDistribution,
   calculateGradeDistribution,
@@ -13,12 +15,15 @@ import {
   validateTotalStudents,
   type GradeNumber,
 } from './utils/gradeCalculator';
+import type { PrintHandoutPayload } from './utils/printHandout';
 
 const DEFAULT_TOTAL_STUDENTS = '';
 
 export function App() {
   const [totalStudentsRaw, setTotalStudentsRaw] = useState(DEFAULT_TOTAL_STUDENTS);
   const [tieGroups, setTieGroups] = useState<TieGroupDraft[]>([]);
+  const [isPrintModalOpen, setIsPrintModalOpen] = useState(false);
+  const [printPayload, setPrintPayload] = useState<PrintHandoutPayload | null>(null);
   const nextGroupIdRef = useRef(1);
 
   const totalValidation = useMemo(
@@ -134,8 +139,18 @@ export function App() {
     setTieGroups([]);
   };
 
+  const handlePrint = (payload: PrintHandoutPayload) => {
+    setPrintPayload(payload);
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        window.print();
+      });
+    });
+  };
+
   return (
-    <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1f2937]">
+    <>
+      <div className="flex min-h-screen flex-col bg-[#f8fafc] text-[#1f2937] print:hidden">
       {/* 상단 헤더 */}
       <header className="border-b border-[#cbd5e1] bg-white">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
@@ -193,9 +208,14 @@ export function App() {
               </div>
             </aside>
 
-            <span className="hidden items-center justify-center rounded-xl border border-[#b2dfdb] bg-[#e6f4f1] px-3.5 py-2 text-xs font-semibold text-[#006b67] sm:inline-flex">
-              실시간 자동 계산
-            </span>
+            <button
+              type="button"
+              onClick={() => setIsPrintModalOpen(true)}
+              className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#006b67] px-4 py-2 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#00524f] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67] active:bg-[#004441] sm:text-sm"
+            >
+              <Printer className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>유인물 출력</span>
+            </button>
           </div>
         </div>
       </header>
@@ -280,7 +300,17 @@ export function App() {
           계산 기준: 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 및 중간석차백분율 기준.
         </div>
       </footer>
-    </div>
+      </div>
+
+      <PrintModal
+        isOpen={isPrintModalOpen}
+        initialTotalStudentsRaw={totalStudentsRaw}
+        onClose={() => setIsPrintModalOpen(false)}
+        onPrint={handlePrint}
+      />
+
+      <PrintHandoutSheet payload={printPayload} />
+    </>
   );
 }
 

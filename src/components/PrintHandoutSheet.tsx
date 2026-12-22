@@ -1,0 +1,411 @@
+import { useEffect } from 'react';
+import {
+  GRADE_DEFINITIONS,
+  calculateGradeDistribution,
+  getSmallClassNotice,
+} from '../utils/gradeCalculator';
+import { GRADE_STYLE_MAP } from '../utils/gradeTheme';
+import {
+  formatCompactRankRange,
+  getClassGridLayout,
+  getGradeStripGridTemplate,
+  paginateItems,
+  type CardDensity,
+  type PrintHandoutPayload,
+} from '../utils/printHandout';
+
+const PRINT_PAGE_STYLE_ID = 'grade-split-print-page-style';
+
+interface PrintHandoutSheetProps {
+  payload: PrintHandoutPayload | null;
+}
+
+const DENSITY_STYLES: Record<
+  CardDensity,
+  {
+    gridGap: string;
+    blockPad: string;
+    titleText: string;
+    metaText: string;
+    stripGap: string;
+    cardPad: string;
+    gradeText: string;
+    rankText: string;
+  }
+> = {
+  spacious: {
+    gridGap: 'gap-3.5',
+    blockPad: 'p-3',
+    titleText: 'text-base',
+    metaText: 'text-xs',
+    stripGap: 'gap-1.5',
+    cardPad: 'px-2 py-3',
+    gradeText: 'text-xs',
+    rankText: 'text-base',
+  },
+  regular: {
+    gridGap: 'gap-2.5',
+    blockPad: 'p-2.5',
+    titleText: 'text-sm',
+    metaText: 'text-[11px]',
+    stripGap: 'gap-1',
+    cardPad: 'px-1.5 py-2',
+    gradeText: 'text-[11px]',
+    rankText: 'text-sm',
+  },
+  compact: {
+    gridGap: 'gap-1.5',
+    blockPad: 'px-2 py-1.5',
+    titleText: 'text-xs',
+    metaText: 'text-[10px]',
+    stripGap: 'gap-1',
+    cardPad: 'px-1 py-1',
+    gradeText: 'text-[10px]',
+    rankText: 'text-xs',
+  },
+};
+
+export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
+  const orientation = payload?.orientation ?? 'portrait';
+
+  useEffect(() => {
+    let styleEl = document.getElementById(PRINT_PAGE_STYLE_ID) as HTMLStyleElement | null;
+    if (!styleEl) {
+      styleEl = document.createElement('style');
+      styleEl.id = PRINT_PAGE_STYLE_ID;
+      document.head.appendChild(styleEl);
+    }
+
+    styleEl.textContent = `@page { size: A4 ${orientation}; margin: 10mm; }`;
+
+    return () => {
+      const existing = document.getElementById(PRINT_PAGE_STYLE_ID);
+      if (existing) {
+        existing.remove();
+      }
+    };
+  }, [orientation]);
+
+  if (payload === null) {
+    return null;
+  }
+
+  if (payload.mode === 'subject') {
+    const distribution = calculateGradeDistribution(payload.totalStudents);
+    const smallNotice = getSmallClassNotice(payload.totalStudents);
+    const firstGradeCut =
+      distribution[0] && distribution[0].endRank !== null
+        ? `${distribution[0].endRank}등`
+        : '해당 없음';
+    const stripTemplate = getGradeStripGridTemplate(1);
+
+    return (
+      <div className="print-sheet hidden bg-white text-slate-900 print:block">
+        <article className="print-page flex min-h-[268mm] max-h-[274mm] flex-col justify-between bg-white">
+          <div className="space-y-6">
+            {/* 상단 문서 헤더 */}
+            <header className="flex items-end justify-between gap-4 border-b-2 border-[#006b67] pb-4">
+              <div>
+                <p className="inline-flex items-center rounded-md border border-[#b2dfdb] bg-[#e6f4f1] px-2.5 py-0.5 text-xs font-semibold text-[#00524f]">
+                  교과용 유인물 · A4 세로
+                </p>
+                <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
+                  {payload.subjectName}
+                </h1>
+                <p className="mt-1 text-sm text-slate-700">
+                  2022 개정 교육과정 · 5등급 상대평가 등급별 등수 안내
+                </p>
+              </div>
+
+              <div className="flex shrink-0 items-center gap-4 rounded-xl border border-slate-400 bg-slate-50 px-4 py-3 text-right tabular-nums">
+                <div>
+                  <p className="text-xs font-medium text-slate-600">총 수강 인원</p>
+                  <p className="text-xl font-bold text-slate-900">{payload.totalStudents}명</p>
+                </div>
+                <div className="h-9 w-px bg-slate-300" aria-hidden="true" />
+                <div>
+                  <p className="text-xs font-medium text-slate-600">1등급 컷</p>
+                  <p className="text-xl font-bold text-[#006b67]">{firstGradeCut}</p>
+                </div>
+              </div>
+            </header>
+
+            {/* 5등급 가로 누적 막대 (실제 비율 반영) */}
+            <section>
+              <h2 className="mb-2 text-sm font-bold text-slate-900">등급별 인원 비율 분포</h2>
+              <div className="flex h-12 w-full overflow-hidden rounded-xl border border-slate-500 bg-slate-100">
+                {distribution.map((item) => {
+                  if (item.count === 0) {
+                    return null;
+                  }
+                  const widthPercent = (item.count / payload.totalStudents) * 100;
+                  const style = GRADE_STYLE_MAP[item.grade];
+                  return (
+                    <div
+                      key={item.grade}
+                      style={{ width: `${widthPercent}%` }}
+                      className={`flex items-center justify-center border-r border-white/50 text-xs font-bold tabular-nums last:border-r-0 ${style.barBg} ${style.barText}`}
+                    >
+                      {widthPercent >= 8 && <span>{item.label}</span>}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 등급 비율 비례 5등급 등수 컬러 카드 */}
+            <section>
+              <h2 className="mb-2 text-sm font-bold text-slate-900">
+                등급별 석차 구간 (표준 비율 비례)
+              </h2>
+              <div className="grid gap-1.5" style={{ gridTemplateColumns: stripTemplate }}>
+                {distribution.map((item) => {
+                  const style = GRADE_STYLE_MAP[item.grade];
+                  const isEmpty = item.count === 0;
+                  return (
+                    <div
+                      key={item.grade}
+                      className={`flex flex-col items-center justify-center rounded-xl border border-black/15 px-2 py-4 text-center ${style.barBg} ${style.barText} ${
+                        isEmpty ? 'opacity-55' : ''
+                      }`}
+                    >
+                      <span className="text-xs font-semibold">{item.label}</span>
+                      <span className="mt-1.5 whitespace-nowrap text-base font-extrabold tabular-nums">
+                        {formatCompactRankRange(item.startRank, item.endRank)}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* 5등급 상세 산출표 (5열, 동점자 열 없음) */}
+            <section>
+              <h2 className="mb-2 text-sm font-bold text-slate-900">등급별 상세 기준표</h2>
+              <table className="w-full table-fixed border-collapse border border-slate-500 text-center text-sm">
+                <colgroup>
+                  <col className="w-[16%]" />
+                  <col className="w-[22%]" />
+                  <col className="w-[18%]" />
+                  <col className="w-[18%]" />
+                  <col className="w-[26%]" />
+                </colgroup>
+                <thead>
+                  <tr className="bg-[#006b67] text-xs font-bold text-white">
+                    <th className="border border-slate-700 px-3 py-3">등급</th>
+                    <th className="border border-slate-700 px-3 py-3">기준 비율 (누적)</th>
+                    <th className="border border-slate-700 px-3 py-3">등급 인원</th>
+                    <th className="border border-slate-700 px-3 py-3">누적 인원</th>
+                    <th className="border border-slate-700 px-3 py-3">등급별 등수</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {distribution.map((item) => {
+                    const style = GRADE_STYLE_MAP[item.grade];
+                    const isEmpty = item.count === 0;
+                    return (
+                      <tr
+                        key={item.grade}
+                        className={isEmpty ? 'bg-slate-100 text-slate-500' : 'even:bg-[#e6f4f1]/40'}
+                      >
+                        <td className="border border-slate-400 px-3 py-3.5">
+                          <span
+                            className={`inline-flex items-center rounded-lg border border-black/15 px-3 py-1 text-xs font-bold ${
+                              isEmpty
+                                ? 'bg-slate-200 text-slate-600'
+                                : `${style.barBg} ${style.barText}`
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                        </td>
+                        <td className="border border-slate-400 px-3 py-3.5 tabular-nums">
+                          {item.ratePercent}%{' '}
+                          <span className="text-xs text-slate-600">({item.cumulativePercent}%)</span>
+                        </td>
+                        <td className="border border-slate-400 px-3 py-3.5 font-semibold text-slate-900 tabular-nums">
+                          {item.count}명
+                        </td>
+                        <td className="border border-slate-400 px-3 py-3.5 tabular-nums">
+                          {item.cumulativeCount}명
+                        </td>
+                        <td className="border border-slate-400 px-3 py-3.5 text-base font-bold text-slate-900 tabular-nums">
+                          {item.rankRangeText}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </section>
+
+            {/* 소규모 과목 안내 */}
+            {smallNotice.level !== 'none' && smallNotice.message && (
+              <aside className="rounded-xl border border-slate-500 bg-slate-50 px-4 py-3 text-xs leading-relaxed text-slate-800">
+                <p className="font-bold text-slate-900">소규모 과목 안내</p>
+                <p className="mt-1">{smallNotice.message}</p>
+                {smallNotice.footnote && (
+                  <p className="mt-1 text-slate-700">{smallNotice.footnote}</p>
+                )}
+              </aside>
+            )}
+          </div>
+
+          <footer className="border-t border-slate-400 pt-3 text-xs text-slate-700">
+            <p>
+              ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준 (동점자 미반영).
+            </p>
+            <p className="mt-0.5 text-[11px] text-slate-600">
+              출처: 고교학점제 홈페이지 (https://www.hscredit.kr/about/grade) · 실제 학교생활기록부
+              산출 결과와 차이가 있을 수 있습니다.
+            </p>
+          </footer>
+        </article>
+      </div>
+    );
+  }
+
+  // 학급용 유인물 (A4 세로 / 가로 다중 페이지)
+  const pages = paginateItems(payload.subjects, payload.subjectsPerPage);
+  const layout = getClassGridLayout(payload.orientation, payload.subjectsPerPage);
+  const stripTemplate = getGradeStripGridTemplate(layout.cols);
+  const densityStyle = DENSITY_STYLES[layout.density];
+  const pageHeightClass = payload.orientation === 'portrait' ? 'h-[272mm]' : 'h-[185mm]';
+
+  return (
+    <div className="print-sheet hidden bg-white text-slate-900 print:block">
+      {pages.map((pageSubjects, pageIndex) => {
+        const isLastPage = pageIndex === pages.length - 1;
+        const hasSmallClass = pageSubjects.some((subject) => subject.totalStudents <= 14);
+
+        return (
+          <article
+            key={`page-${pageIndex}`}
+            className={`print-page flex flex-col justify-between bg-white ${pageHeightClass} ${
+              !isLastPage ? 'print-page-break' : ''
+            }`}
+          >
+            <div className="flex min-h-0 flex-1 flex-col gap-3">
+              {/* 1. 페이지 최상단 헤더 */}
+              <header className="flex items-end justify-between gap-4 border-b-2 border-[#006b67] pb-2">
+                <div>
+                  <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
+                    {payload.className} 교과별 5등급 등수 안내
+                  </h1>
+                </div>
+                <div className="flex shrink-0 items-center gap-2 text-xs font-medium text-slate-700 tabular-nums">
+                  <span>2022 개정 교육과정 · 5등급 상대평가</span>
+                  {pages.length > 1 && (
+                    <span className="rounded-md border border-slate-400 bg-slate-100 px-2 py-0.5 font-bold text-slate-900">
+                      {pageIndex + 1} / {pages.length}
+                    </span>
+                  )}
+                </div>
+              </header>
+
+              {/* 2. 공통 5등급 가로 누적 막대 (첫 번째 첨부 이미지 형식) */}
+              <div
+                className="grid h-9 w-full shrink-0 overflow-hidden rounded-xl border border-slate-500"
+                style={{ gridTemplateColumns: '10fr 24fr 32fr 24fr 10fr' }}
+              >
+                {GRADE_DEFINITIONS.map((def) => {
+                  const style = GRADE_STYLE_MAP[def.grade];
+                  return (
+                    <div
+                      key={def.grade}
+                      className={`flex items-center justify-center gap-1 border-r border-white/50 text-xs font-bold last:border-r-0 ${style.barBg} ${style.barText}`}
+                    >
+                      <span className="whitespace-nowrap">{def.label}</span>
+                      <span className="whitespace-nowrap text-[10px] font-medium opacity-90">
+                        ({def.ratePercent}%)
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* 3. 과목별 5등급 등수 카드 스트립 (두 번째 첨부 이미지 형식 · 등급 비율 비례 폭) */}
+              <div
+                className={`grid min-h-0 flex-1 content-start ${densityStyle.gridGap}`}
+                style={{
+                  gridTemplateColumns: `repeat(${layout.cols}, minmax(0, 1fr))`,
+                }}
+              >
+                {pageSubjects.map((subject) => {
+                  const dist = calculateGradeDistribution(subject.totalStudents);
+                  const isSmall = subject.totalStudents <= 14;
+
+                  return (
+                    <section
+                      key={subject.id}
+                      className={`flex flex-col rounded-xl border border-slate-400 bg-white ${densityStyle.blockPad}`}
+                    >
+                      <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                        <h2
+                          className={`truncate font-bold tracking-tight text-slate-900 ${densityStyle.titleText}`}
+                        >
+                          {subject.subjectName}
+                        </h2>
+                        <div
+                          className={`flex shrink-0 items-center gap-1.5 font-semibold text-slate-700 tabular-nums ${densityStyle.metaText}`}
+                        >
+                          {isSmall && (
+                            <span className="rounded border border-slate-500 bg-slate-100 px-1.5 py-0.2 text-[10px] font-bold text-slate-900">
+                              소규모
+                            </span>
+                          )}
+                          <span>총 {subject.totalStudents}명</span>
+                        </div>
+                      </div>
+
+                      <div
+                        className={`grid w-full ${densityStyle.stripGap}`}
+                        style={{ gridTemplateColumns: stripTemplate }}
+                      >
+                        {dist.map((item) => {
+                          const style = GRADE_STYLE_MAP[item.grade];
+                          const isEmpty = item.count === 0;
+                          return (
+                            <div
+                              key={item.grade}
+                              className={`flex min-w-0 flex-col items-center justify-center rounded-lg border border-black/15 text-center ${style.barBg} ${style.barText} ${densityStyle.cardPad} ${
+                                isEmpty ? 'opacity-55' : ''
+                              }`}
+                            >
+                              <span
+                                className={`whitespace-nowrap font-semibold leading-tight ${densityStyle.gradeText}`}
+                              >
+                                {item.label}
+                              </span>
+                              <span
+                                className={`mt-0.5 whitespace-nowrap font-extrabold leading-tight tabular-nums ${densityStyle.rankText}`}
+                              >
+                                {formatCompactRankRange(item.startRank, item.endRank)}
+                              </span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 4. 페이지 하단 각주 */}
+            <footer className="mt-2 border-t border-slate-400 pt-1.5 text-[11px] leading-snug text-slate-700">
+              <span>
+                ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준 (동점자 미반영).
+              </span>
+              {hasSmallClass && (
+                <span className="ml-2 font-semibold text-slate-900">
+                  소규모 과목(14명 이하)은 소속 시·도교육청 학업성적관리 시행지침을 확인하세요.
+                </span>
+              )}
+            </footer>
+          </article>
+        );
+      })}
+    </div>
+  );
+}
