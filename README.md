@@ -242,3 +242,12 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
   - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+
+## [2026-12-23 08:53] 업데이트 이력 (Commit ID: `67049bf`)
+- **수정 내용**:
+  - `src/components/PrintHandoutSheet.tsx`, `src/components/PrintModal.tsx`: 교과용·학급용 유인물 인쇄 시트 및 모달 미리보기의 필수 안내 문구(`HANDOUT_TIE_DISCLAIMER`)를 노란색 형광펜 스타일(`<mark>`, `bg-[#fff23b]`, `text-slate-950`, `box-decoration-clone`)로 강조
+  - `src/index.css`: `@media print`에서 `html` 루트 글꼴 크기(`16px !important`) 및 `text-size-adjust: 100%` 고정, `html`/`body`/`#root`의 `overflow: visible !important`·`width: 100%` 리셋, `.print-page` `box-sizing: border-box`·`overflow: hidden` 적용으로 PC·브라우저별 글꼴 확대 및 모달 스크롤 잠금 간섭 차단
+  - `src/components/PrintHandoutSheet.tsx`: 동적 `@page`를 `margin: 0`으로 통일하고 `.print-page` 내부 안전 여백(교과용 `px-[17mm] py-[16mm]`, 학급용 세로 `px-[16mm] py-[14mm]`·가로 `px-[16mm] py-[13mm]`)과 안전 높이(`min-h-[258mm] max-h-[270mm]` / `h-[270mm]` / `h-[186mm]`), `min-w-0`·`overflow-hidden`·패딩 정돈을 적용해 모든 PC·프린터에서 상단·좌우 잘림 방지
+- **검증 결과**:
+  - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
