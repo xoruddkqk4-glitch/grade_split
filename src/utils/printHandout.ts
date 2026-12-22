@@ -178,6 +178,30 @@ export function formatCompactRankRange(
 }
 
 /**
+ * 텍스트의 상대적 가로 폭(em 단위)을 추정한다.
+ */
+export function estimateCompactEmWidth(text: string): number {
+  let width = 0;
+  for (const ch of text) {
+    width += /[\uAC00-\uD7A3]/.test(ch) ? 1.05 : 0.68;
+  }
+  return Math.max(width, 1);
+}
+
+/**
+ * container-type: inline-size 카드 내부에서 텍스트가 칸을 넘치지 않도록 cqi 기반 clamp 폰트 크기를 반환한다.
+ */
+export function getResponsiveCardFontSize(
+  text: string,
+  maxPx: number,
+  minPx = 6.5,
+): string {
+  const emWidth = estimateCompactEmWidth(text);
+  const cqi = Number((84 / emWidth).toFixed(2));
+  return `clamp(${minPx}px, ${cqi}cqi, ${maxPx}px)`;
+}
+
+/**
  * 배열을 페이지당 항목 수 기준으로 분할한다.
  */
 export function paginateItems<T>(items: readonly T[], perPage: number): T[][] {

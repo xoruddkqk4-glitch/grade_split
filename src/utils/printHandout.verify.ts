@@ -2,12 +2,14 @@ import {
   SCHOOL_GRADE_LEVELS,
   SCHOOL_SEMESTERS,
   SUBJECTS_PER_PAGE_OPTIONS,
+  estimateCompactEmWidth,
   formatAcademicTermLabel,
   formatClassDisplayTitle,
   formatCompactRankRange,
   getClassGridLayout,
   getDefaultSubjectsPerPage,
   getGradeStripGridTemplate,
+  getResponsiveCardFontSize,
   paginateItems,
   parsePastedSubjectRows,
   validateClassSubjectRows,
@@ -215,6 +217,26 @@ assertEqual(
 );
 assertEqual(formatClassDisplayTitle(2, '2-4'), '2-4', 'Class title hyphen format');
 
+// 9. 카드 내부 텍스트 동적 피팅(em 폭 추정 및 clamp cqi 크기)
+{
+  const w1 = estimateCompactEmWidth('1~8등');
+  const w2 = estimateCompactEmWidth('74~81등');
+  const w3 = estimateCompactEmWidth('211~233등');
+  assertEqual(w3 > w2 && w2 > w1, true, 'Estimated em width increases with rank digits');
+
+  const shortSize = getResponsiveCardFontSize('1~8등', 14);
+  assertEqual(
+    shortSize.startsWith('clamp(6.5px, ') && shortSize.endsWith('cqi, 14px)'),
+    true,
+    'Short rank clamp format',
+  );
+  assertEqual(
+    getResponsiveCardFontSize('211~233등', 14),
+    'clamp(6.5px, 14.46cqi, 14px)',
+    'Wide 3-digit rank dynamic cqi font size',
+  );
+}
+
 console.log(
-  'Print handout verification passed: grid layouts, proportional strip, rank formatting, pagination, row validation, paste parsing, and academic term formatting matched.',
+  'Print handout verification passed: grid layouts, proportional strip, rank formatting, pagination, row validation, paste parsing, academic term formatting, and responsive font sizing matched.',
 );

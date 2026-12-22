@@ -11,6 +11,7 @@ import {
   formatCompactRankRange,
   getClassGridLayout,
   getGradeStripGridTemplate,
+  getResponsiveCardFontSize,
   paginateItems,
   type CardDensity,
   type PrintHandoutPayload,
@@ -31,39 +32,39 @@ const DENSITY_STYLES: Record<
     metaText: string;
     stripGap: string;
     cardPad: string;
-    gradeText: string;
-    rankText: string;
+    gradeMaxPx: number;
+    rankMaxPx: number;
   }
 > = {
   spacious: {
     gridGap: 'gap-3.5',
     blockPad: 'p-3',
-    titleText: 'text-base',
+    titleText: 'text-xl font-extrabold',
     metaText: 'text-xs',
     stripGap: 'gap-1.5',
     cardPad: 'px-2 py-3',
-    gradeText: 'text-xs',
-    rankText: 'text-base',
+    gradeMaxPx: 12,
+    rankMaxPx: 16,
   },
   regular: {
     gridGap: 'gap-2.5',
     blockPad: 'p-2.5',
-    titleText: 'text-sm',
+    titleText: 'text-lg font-extrabold',
     metaText: 'text-[11px]',
     stripGap: 'gap-1',
     cardPad: 'px-1.5 py-2',
-    gradeText: 'text-[11px]',
-    rankText: 'text-sm',
+    gradeMaxPx: 11,
+    rankMaxPx: 14,
   },
   compact: {
     gridGap: 'gap-1.5',
     blockPad: 'px-2 py-1.5',
-    titleText: 'text-xs',
+    titleText: 'text-sm font-extrabold',
     metaText: 'text-[10px]',
     stripGap: 'gap-1',
     cardPad: 'px-1 py-1',
-    gradeText: 'text-[10px]',
-    rankText: 'text-xs',
+    gradeMaxPx: 10,
+    rankMaxPx: 12,
   },
 };
 
@@ -105,7 +106,6 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
       distribution[0] && distribution[0].endRank !== null
         ? `${distribution[0].endRank}등`
         : '해당 없음';
-    const stripTemplate = getGradeStripGridTemplate(1);
 
     return (
       <div className="print-sheet hidden bg-white text-slate-900 print:block">
@@ -143,7 +143,7 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
               </div>
             </header>
 
-            {/* 5등급 가로 누적 막대 (실제 비율 반영) */}
+            {/* 5등급 가로 누적 막대 (실제 비율 반영) + 5등급 명수·비율 카드 */}
             <section>
               <h2 className="mb-2 text-sm font-bold text-slate-900">등급별 인원 비율 분포</h2>
               <div className="flex h-12 w-full overflow-hidden rounded-xl border border-slate-500 bg-slate-100">
@@ -164,28 +164,25 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                   );
                 })}
               </div>
-            </section>
 
-            {/* 등급 비율 비례 5등급 등수 컬러 카드 */}
-            <section>
-              <h2 className="mb-2 text-sm font-bold text-slate-900">
-                등급별 석차 구간 (표준 비율 비례)
-              </h2>
-              <div className="grid gap-1.5" style={{ gridTemplateColumns: stripTemplate }}>
+              <div className="mt-3 grid grid-cols-5 gap-2.5">
                 {distribution.map((item) => {
                   const style = GRADE_STYLE_MAP[item.grade];
                   const isEmpty = item.count === 0;
                   return (
                     <div
                       key={item.grade}
-                      className={`flex flex-col items-center justify-center rounded-xl border border-black/15 px-2 py-4 text-center ${style.barBg} ${style.barText} ${
+                      className={`flex flex-col gap-1.5 rounded-xl border border-black/15 px-3 py-3 ${style.barBg} ${style.barText} ${
                         isEmpty ? 'opacity-55' : ''
                       }`}
                     >
-                      <span className="text-xs font-semibold">{item.label}</span>
-                      <span className="mt-1.5 whitespace-nowrap text-base font-extrabold tabular-nums">
-                        {formatCompactRankRange(item.startRank, item.endRank)}
-                      </span>
+                      <span className="text-xs font-semibold text-white">{item.label}</span>
+                      <div className="flex items-baseline justify-between gap-1 text-white tabular-nums">
+                        <span className="text-base font-bold">{item.count}명</span>
+                        <span className="text-xs font-normal opacity-95">
+                          ({item.actualPercent.toFixed(1)}%)
+                        </span>
+                      </div>
                     </div>
                   );
                 })}
@@ -357,9 +354,9 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                       key={subject.id}
                       className={`flex flex-col rounded-xl border border-slate-400 bg-white ${densityStyle.blockPad}`}
                     >
-                      <div className="mb-1.5 flex items-baseline justify-between gap-2">
+                      <div className="mb-2 flex items-baseline justify-between gap-2">
                         <h2
-                          className={`truncate font-bold tracking-tight text-slate-900 ${densityStyle.titleText}`}
+                          className={`truncate tracking-tight text-slate-950 ${densityStyle.titleText}`}
                         >
                           {subject.subjectName}
                         </h2>
@@ -382,22 +379,40 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                         {dist.map((item) => {
                           const style = GRADE_STYLE_MAP[item.grade];
                           const isEmpty = item.count === 0;
+                          const rankText = formatCompactRankRange(item.startRank, item.endRank);
                           return (
                             <div
                               key={item.grade}
-                              className={`flex min-w-0 flex-col items-center justify-center rounded-lg border border-black/15 text-center ${style.barBg} ${style.barText} ${densityStyle.cardPad} ${
+                              style={{ containerType: 'inline-size' }}
+                              className={`flex min-w-0 flex-col items-center justify-center overflow-hidden rounded-lg border border-black/15 text-center ${style.barBg} ${style.barText} ${densityStyle.cardPad} ${
                                 isEmpty ? 'opacity-55' : ''
                               }`}
                             >
                               <span
-                                className={`whitespace-nowrap font-semibold leading-tight ${densityStyle.gradeText}`}
+                                style={{
+                                  fontSize: getResponsiveCardFontSize(
+                                    item.label,
+                                    densityStyle.gradeMaxPx,
+                                    6.5,
+                                  ),
+                                }}
+                                className="max-w-full whitespace-nowrap font-semibold leading-tight"
                               >
                                 {item.label}
                               </span>
                               <span
-                                className={`mt-0.5 whitespace-nowrap font-extrabold leading-tight tabular-nums ${densityStyle.rankText}`}
+                                style={{
+                                  fontSize: getResponsiveCardFontSize(
+                                    rankText,
+                                    densityStyle.rankMaxPx,
+                                    6.5,
+                                  ),
+                                }}
+                                className={`mt-0.5 max-w-full whitespace-nowrap font-extrabold leading-tight tabular-nums ${
+                                  rankText.length >= 7 ? 'tracking-tight' : ''
+                                }`}
                               >
-                                {formatCompactRankRange(item.startRank, item.endRank)}
+                                {rankText}
                               </span>
                             </div>
                           );

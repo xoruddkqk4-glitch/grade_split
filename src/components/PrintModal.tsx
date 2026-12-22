@@ -21,10 +21,8 @@ import {
   SUBJECTS_PER_PAGE_OPTIONS,
   formatAcademicTermLabel,
   formatClassDisplayTitle,
-  formatCompactRankRange,
   getClassGridLayout,
   getDefaultSubjectsPerPage,
-  getGradeStripGridTemplate,
   paginateItems,
   parsePastedSubjectRows,
   validateClassSubjectRows,
@@ -604,24 +602,25 @@ export function PrintModal({
                     </span>
                   </div>
 
-                  <div
-                    className="mt-3 grid gap-1.5"
-                    style={{ gridTemplateColumns: getGradeStripGridTemplate(1) }}
-                  >
+                  <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
                     {subjectDistributionPreview.map((item) => {
                       const style = GRADE_STYLE_MAP[item.grade];
                       const isEmpty = item.count === 0;
+                      const isFifthGrade = item.grade === 5;
                       return (
                         <div
                           key={item.grade}
-                          className={`flex min-w-0 flex-col items-center justify-center rounded-lg border border-black/10 px-1.5 py-2.5 text-center ${style.barBg} ${style.barText} ${
+                          className={`flex flex-col gap-1 rounded-xl border border-black/10 px-3 py-2.5 ${style.barBg} ${style.barText} ${
                             isEmpty ? 'opacity-55' : ''
-                          }`}
+                          } ${isFifthGrade ? 'col-span-2 sm:col-span-1' : ''}`}
                         >
-                          <span className="text-xs font-semibold">{item.label}</span>
-                          <span className="mt-0.5 whitespace-nowrap text-xs font-extrabold tabular-nums sm:text-sm">
-                            {formatCompactRankRange(item.startRank, item.endRank)}
-                          </span>
+                          <span className="text-xs font-semibold text-white">{item.label}</span>
+                          <div className="flex items-baseline justify-between gap-1 text-white tabular-nums">
+                            <span className="text-sm font-bold">{item.count}명</span>
+                            <span className="text-xs font-normal opacity-95">
+                              ({item.actualPercent.toFixed(1)}%)
+                            </span>
+                          </div>
                         </div>
                       );
                     })}

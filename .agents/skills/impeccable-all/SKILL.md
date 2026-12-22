@@ -1,6 +1,6 @@
 ---
 name: impeccable-all
-description: "Triggered by '/impeccable-all', '/impeccable all', '/action impeccable-all', or explicit requests for comprehensive design audit across all 25 Impeccable criteria. Runs static detector & doctor, conducts a full 25-command assessment across 6 core domains, generates .plans/implementation_plan.md, and halts for user review without modifying source code."
+description: "Triggered by '/impeccable-all', '/impeccable all', '/action impeccable-all', or explicit requests for comprehensive design audit across all 25 Impeccable criteria. Runs static detector & doctor, conducts a full 25-command assessment across 6 core domains, generates a timestamped plan file (.plans/YYYY-MM-DD_HHMM_impeccable_all_implementation_plan.md), and halts for user review without modifying source code."
 ---
 
 # Impeccable 25개 전수 검증 및 구현 계획서 자동 생성 스킬 (`impeccable-all`)
@@ -8,7 +8,7 @@ description: "Triggered by '/impeccable-all', '/impeccable all', '/action impecc
 > [!IMPORTANT]
 > **실행 목적 및 트리거 조건**
 > 이 스킬은 `/impeccable-all`, `/impeccable all`, `/action impeccable-all` 명령어를 수신했을 때 실행됩니다.
-> Impeccable 디자인 시스템이 제공하는 **25가지 모든 세부 검증 축**을 단 한 번의 실행으로 전수 평가하고, 그 결과를 바탕으로 **`.plans/implementation_plan.md` 구현 계획서를 자동으로 생성**한 뒤 사용자의 `/apply` 명령을 대기합니다.
+> Impeccable 디자인 시스템이 제공하는 **25가지 모든 세부 검증 축**을 단 한 번의 실행으로 전수 평가하고, 그 결과를 바탕으로 **생성 날짜와 시간(KST)이 포함된 `.plans/YYYY-MM-DD_HHMM_impeccable_all_implementation_plan.md` 구현 계획서를 자동으로 생성**한 뒤 사용자의 `/apply` 명령을 대기합니다.
 
 ---
 
@@ -19,7 +19,7 @@ description: "Triggered by '/impeccable-all', '/impeccable all', '/action impecc
 2. **코드 수정 절대 금지 (No Auto Code Modification)**:
    - 진단 및 계획서 작성 단계에서는 프로젝트 소스 코드를 절대로 직접 수정하지 않습니다.
 3. **계획서 자동 발행 (Plan-First Delivery)**:
-   - 검증 결과는 25개 점검 스코어카드, 우선순위별 결함 목록(P1 긴급, P2 중요, P3 디테일), 파일별 코드 수정 지침을 포함하여 `.plans/implementation_plan.md` 파일로 자동 완성합니다.
+   - 검증 결과는 25개 점검 스코어카드, 우선순위별 결함 목록(P1 긴급, P2 중요, P3 디테일), 파일별 코드 수정 지침을 포함하여 생성 날짜와 시간(서울 기준 KST)이 포함된 `.plans/YYYY-MM-DD_HHMM_impeccable_all_implementation_plan.md` 파일로 자동 완성합니다.
 4. **`/apply` 대기 상태 유지 (Halt for User Review)**:
    - 결과 리포트를 출력한 뒤 대기하며, 사용자가 `/apply`를 입력할 때까지 코드를 변경하지 않습니다.
 
@@ -47,7 +47,7 @@ flowchart TD
     Start["사용자: /impeccable-all 실행"] --> Step1["1단계: 정적 엔진 고속 스캔 (detect & doctor)"]
     Step1 --> Step2["2단계: 6대 도메인 25개 기준 전수 코드 분석"]
     Step2 --> Step3["3단계: 25대 항목 종합 스코어카드 및 계획서 자동 작성"]
-    Step3 --> Step4["4단계: .plans/implementation_plan.md 발행 및 /apply 대기"]
+    Step3 --> Step4["4단계: .plans/YYYY-MM-DD_HHMM_impeccable_all_implementation_plan.md 발행 및 /apply 대기"]
 ```
 
 ### 1단계: 정적 엔진 고속 스캔
@@ -57,8 +57,8 @@ flowchart TD
 - 프로젝트의 UI 파일(`index.html`, `style.css`, `refinement.css`, `app.js` 등)과 디자인 문서(`PRODUCT.md`, `DESIGN.md`)를 상기 25개 평가 축 기준으로 종합 분석합니다.
 - 각 항목에 대해 판정 상태(`✅ PASS`, `⚠️ WARN`, `❌ FAIL`)를 부여합니다.
 
-### 3단계: `.plans/implementation_plan.md` 계획서 자동 작성
-- 분석 결과를 취합하여 아래 구조를 갖춘 `.plans/implementation_plan.md` 파일을 생성합니다:
+### 3단계: `.plans/YYYY-MM-DD_HHMM_impeccable_all_implementation_plan.md` 계획서 자동 작성
+- 분석 결과를 취합하여 생성 날짜와 시간(서울 기준 KST, `YYYY-MM-DD_HHMM`)을 파일명에 포함한 `.plans/YYYY-MM-DD_HHMM_impeccable_all_implementation_plan.md` 파일을 생성합니다:
   1. **25대 전수 검사 스코어카드 테이블** (항목, 결과, 주요 발견 사항)
   2. **우선순위별 핵심 개선 과제**
      - `P1 (Critical)`: 접근성 미달, 텍스트 가독성 불량, 기능 방해 요소
