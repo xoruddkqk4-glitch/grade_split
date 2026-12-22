@@ -201,3 +201,15 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
   - `impeccable doctor` `DESIGN.md` 커버리지 경고 해소 확인
+
+## [2026-12-23 00:07] 업데이트 이력 (Commit ID: `5e8e0e1`)
+- **수정 내용**:
+  - `src/utils/printHandout.ts`, `src/utils/printHandout.verify.ts`: 카드 가로 길이에 맞춰 글자 크기를 동적으로 산출하는 `estimateCompactEmWidth`, `getResponsiveCardFontSize`(`clamp + cqi`) 헬퍼 및 단위 검증 추가
+  - `src/components/PrintHandoutSheet.tsx`, `src/components/PrintModal.tsx`: 교과용 유인물 및 모달 미리보기의 5등급 카드를 균등 5칸 **명수 + `(실제%)`** 형식으로 전환(등수는 하단 상세 기준표에 표시)
+  - `src/components/PrintHandoutSheet.tsx`: 학급용 유인물 교과명 글자 크기·굵기 강화(`text-xl/lg/sm font-extrabold`) 및 각 등급 카드에 `container-type: inline-size`·`overflow-hidden`·동적 폰트 크기 적용으로 `211~233등` 등 긴 석차 구간이 칸을 넘치지 않도록 개선
+  - `.plans/`, `.agents/`: 타임스탬프 계획서(`2026-12-22_2352_impeccable_all_implementation_plan.md`) 정리 및 워크스페이스 규칙·스킬 변경 반영
+- **검증 결과**:
+  - `npm run type-check` 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+  - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
