@@ -16,6 +16,7 @@ import {
 } from '../utils/gradeCalculator';
 import { GRADE_STYLE_MAP } from '../utils/gradeTheme';
 import {
+  HANDOUT_TIE_DISCLAIMER,
   SCHOOL_GRADE_LEVELS,
   SCHOOL_SEMESTERS,
   SUBJECTS_PER_PAGE_OPTIONS,
@@ -634,6 +635,10 @@ export function PrintModal({
                       );
                     })}
                   </div>
+
+                  <p className="mt-3 border-t border-slate-200 pt-2 text-xs font-medium text-slate-700">
+                    ※ {HANDOUT_TIE_DISCLAIMER}
+                  </p>
                 </div>
               )}
             </div>
@@ -1124,9 +1129,14 @@ export function PrintModal({
                           </div>
 
                           {/* 미리보기 푸터 */}
-                          <p className="mt-1.5 border-t border-slate-300 pt-1 text-[8px] leading-tight text-slate-600">
-                            ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준 (동점자 미반영).
-                          </p>
+                          <div className="mt-1.5 shrink-0 border-t border-slate-300 pt-1 text-[7.5px] leading-tight text-slate-600">
+                            <p className="font-semibold text-slate-800">
+                              ※ {HANDOUT_TIE_DISCLAIMER}
+                            </p>
+                            <p className="mt-0.5 text-[7px] text-slate-500">
+                              ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준.
+                            </p>
+                          </div>
                         </div>
                       </div>
                     </div>

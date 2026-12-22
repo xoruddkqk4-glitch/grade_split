@@ -20,6 +20,9 @@ export const SUBJECTS_PER_PAGE_OPTIONS: readonly SubjectsPerPage[] = [
   1, 2, 3, 4, 6, 8, 10,
 ] as const;
 
+export const HANDOUT_TIE_DISCLAIMER =
+  '동점자 미반영이고, 동점자 정보를 포함한 정확한 정보는 학기말에 교과 담당 선생님께 문의하세요.';
+
 export interface ClassGridLayout {
   cols: 1 | 2;
   rows: number;

@@ -1,4 +1,5 @@
 import {
+  HANDOUT_TIE_DISCLAIMER,
   SCHOOL_GRADE_LEVELS,
   SCHOOL_SEMESTERS,
   SUBJECTS_PER_PAGE_OPTIONS,
@@ -237,6 +238,13 @@ assertEqual(formatClassDisplayTitle(2, '2-4'), '2-4', 'Class title hyphen format
   );
 }
 
+// 10. 유인물 필수 안내 문구
+assertEqual(
+  HANDOUT_TIE_DISCLAIMER,
+  '동점자 미반영이고, 동점자 정보를 포함한 정확한 정보는 학기말에 교과 담당 선생님께 문의하세요.',
+  'Handout tie disclaimer text exact match',
+);
+
 console.log(
-  'Print handout verification passed: grid layouts, proportional strip, rank formatting, pagination, row validation, paste parsing, academic term formatting, and responsive font sizing matched.',
+  'Print handout verification passed: grid layouts, proportional strip, rank formatting, pagination, row validation, paste parsing, academic term formatting, responsive font sizing, and disclaimer text matched.',
 );

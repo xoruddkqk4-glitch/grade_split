@@ -6,6 +6,7 @@ import {
 } from '../utils/gradeCalculator';
 import { GRADE_STYLE_MAP } from '../utils/gradeTheme';
 import {
+  HANDOUT_TIE_DISCLAIMER,
   formatAcademicTermLabel,
   formatClassDisplayTitle,
   formatCompactRankRange,
@@ -263,9 +264,12 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
 
           <footer className="border-t border-slate-400 pt-3 text-xs text-slate-700">
             <p>
-              ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준 (동점자 미반영).
+              ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준.
             </p>
-            <p className="mt-0.5 text-[11px] text-slate-600">
+            <p className="mt-1 font-semibold text-slate-900">
+              ※ {HANDOUT_TIE_DISCLAIMER}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-600">
               출처: 고교학점제 홈페이지 (https://www.hscredit.kr/about/grade) · 실제 학교생활기록부
               산출 결과와 차이가 있을 수 있습니다.
             </p>
@@ -425,15 +429,20 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
             </div>
 
             {/* 4. 페이지 하단 각주 */}
-            <footer className="mt-2 border-t border-slate-400 pt-1.5 text-[11px] leading-snug text-slate-700">
-              <span>
-                ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준 (동점자 미반영).
-              </span>
-              {hasSmallClass && (
-                <span className="ml-2 font-semibold text-slate-900">
-                  소규모 과목(14명 이하)은 소속 시·도교육청 학업성적관리 시행지침을 확인하세요.
+            <footer className="mt-2 shrink-0 border-t border-slate-400 pt-1.5 text-[11px] leading-snug text-slate-700">
+              <p className="font-semibold text-slate-900">
+                ※ {HANDOUT_TIE_DISCLAIMER}
+              </p>
+              <p className="mt-0.5 text-[10px] text-slate-600">
+                <span>
+                  ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준.
                 </span>
-              )}
+                {hasSmallClass && (
+                  <span className="ml-2 font-semibold text-slate-800">
+                    소규모 과목(14명 이하)은 소속 시·도교육청 학업성적관리 시행지침을 확인하세요.
+                  </span>
+                )}
+              </p>
             </footer>
           </article>
         );
