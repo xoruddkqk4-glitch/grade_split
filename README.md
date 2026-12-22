@@ -213,3 +213,13 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
   - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-23 00:18] 업데이트 이력 (Commit ID: `904ca77`)
+- **수정 내용**:
+  - `src/components/PrintModal.tsx`: 학급용 유인물 4단계의 용지 방향(세로·가로) 버튼을 아래위 수직 배열(`flex-col`)로 변경하고, `한 페이지당 교과목 수` 7개 옵션(`1·2·3·4·6·8·10개`)을 `sm:grid-cols-7` 1행으로 정렬
+  - `src/components/PrintModal.tsx`: 용지 방향·교과목 수 선택 시 A4 비율(`210:297` 세로 / `297:210` 가로)의 실시간 축소 출력 미리보기(헤더, 공통 5등급 누적 막대, `열×행` 격자별 비례 등수 카드 및 빈 칸 슬롯, 다중 페이지 전환 탭)가 즉시 반영되도록 구현
+- **검증 결과**:
+  - `npm run type-check` 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+  - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
