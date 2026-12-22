@@ -233,3 +233,12 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
   - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-23 08:33] 업데이트 이력 (Commit ID: `31ecf15`)
+- **수정 내용**:
+  - `src/utils/printHandout.ts`, `src/utils/printHandout.verify.ts`: 유인물 공통 안내 상수 `HANDOUT_TIE_DISCLAIMER`(`"동점자 미반영이고, 동점자 정보를 포함한 정확한 정보는 학기말에 교과 담당 선생님께 문의하세요."`) 추가 및 문구 정확 일치 단위 검증 추가
+  - `src/components/PrintHandoutSheet.tsx`: 교과용·학급용 A4 유인물 하단 각주에 필수 안내 문구(`※ {HANDOUT_TIE_DISCLAIMER}`)를 강조 표시하고 학급용 푸터에 `shrink-0` 적용
+  - `src/components/PrintModal.tsx`: 교과용 출력 미리보기 및 학급용 A4 축소 미리보기 푸터에도 동일한 필수 안내 문구를 반영해 인쇄물과 일관성 유지
+- **검증 결과**:
+  - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
