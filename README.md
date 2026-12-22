@@ -27,6 +27,11 @@
    - Deep Teal(`#006b67`) · 연한 민트(`#e6f4f1`) 기반의 교무실 도구 통일 테마와 전 등급 흰 글자 5.0:1+ 대비 팔레트.
    - 모바일 40~44px 터치 타깃, 최소 12px(`text-xs`) 타이포그래피, `tabular-nums`, 새 동점자 그룹 자동 포커스, 상세 산출표 원클릭 복사(`결과 복사`) 지원.
 
+5. **교과용 · 학급용 유인물 출력 (표준 5등급 기준 · 동점자 미반영)**
+   - 상단 헤더의 `유인물 출력` 버튼을 통해 **교과용 유인물**(A4 세로 1장 1교과)과 **학급용 유인물**(A4 세로/가로 다중 페이지)을 선택해 출력/PDF 저장할 수 있습니다.
+   - 학급용 유인물은 학급명 입력 시 활성화되는 `n×2` 교과·인원수 표(Enter 자동 행 추가, 엑셀 2열 붙여넣기 지원)와 방향·페이지당 교과목 수(`1, 2, 3, 4, 6, 8, 10개`) 설정을 제공합니다.
+   - 학급용 페이지 최상단에 공통 5등급 가로 누적 막대(`10% · 24% · 32% · 24% · 10%`)를 배치하고, 과목별 정보는 등급 비율에 비례하는 가로 길이의 5등급 컬러 카드 스트립에 등수 중심으로 표시합니다.
+
 ---
 
 ## 기술 스택 및 프로젝트 구조
@@ -35,8 +40,10 @@
 - **주요 경로**:
   - `src/utils/gradeCalculator.ts`: 순수 계산·검증·소규모 안내·다중 동점자 엔진
   - `src/utils/gradeCalculator.verify.ts`: 공식 사례 및 엣지 케이스 자가 검증 스크립트
+  - `src/utils/printHandout.ts`: 유인물 출력 격자·비례 스트립·페이지네이션·`n×2` 검증·붙여넣기 파싱 유틸
+  - `src/utils/printHandout.verify.ts`: 유인물 출력 유틸 단위 검증 스크립트
   - `src/utils/gradeTheme.ts`: 1~5등급 시맨틱 컬러 토큰
-  - `src/components/`: `InputPanel.tsx`, `SmallClassNotice.tsx`, `TieResultCard.tsx`, `DistributionChart.tsx`, `GradeTable.tsx`
+  - `src/components/`: `InputPanel.tsx`, `SmallClassNotice.tsx`, `TieResultCard.tsx`, `DistributionChart.tsx`, `GradeTable.tsx`, `PrintModal.tsx`, `PrintHandoutSheet.tsx`
   - `PRODUCT.md`, `DESIGN.md`: 제품 규칙 및 디자인 시스템 규격
 
 ---
@@ -170,3 +177,15 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npx tsc -p tsconfig.app.json --noEmit` 오류 없이 통과 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-22 23:43] 업데이트 이력 (Commit ID: `ef1c7c0`)
+- **수정 내용**:
+  - `src/App.tsx`, `src/index.css`: 헤더 우측 `실시간 자동 계산` 배지 위치에 `유인물 출력` 버튼을 배치하고, 메인 UI에 `print:hidden` 적용 및 `@media print` 인쇄 전용 스타일(`print-color-adjust: exact`, 페이지 분할 규칙) 추가
+  - `src/components/PrintModal.tsx`: **교과용 유인물**(교과명 1개 + 메인 인원수 자동 연동, A4 세로 1장)과 **학급용 유인물**(학급명 입력 시 활성화되는 `n×2` 교과·인원수 표, `Enter` 자동 행 추가, 엑셀 2열 붙여넣기, 세로/가로 방향 및 페이지당 `1·2·3·4·6·8·10개` 교과 수 선택·미리보기) 모달 구현
+  - `src/components/PrintHandoutSheet.tsx`: 동적 `@page` 방향 제어 및 A4 인쇄 전용 시트 구현 — 학급용 페이지 최상단에 공통 5등급 가로 누적 막대(`10% · 24% · 32% · 24% · 10%`)를 두고, 과목별 정보는 등급 비율 비례 폭(`10fr 24fr 32fr 24fr 10fr` / 2열 시 `minmax(17mm, 10fr)` 가드)의 5등급 컬러 카드 스트립에 등수 중심으로 표시 (교과용·학급용 모두 동점자 미반영 표준 5등급 기준 적용)
+  - `src/utils/printHandout.ts`, `src/utils/printHandout.verify.ts`, `package.json`: 출력 격자·비례 스트립·컴팩트 석차 포맷·페이지네이션·`n×2` 행 검증·붙여넣기 파싱 유틸 및 단위 검증 스크립트 추가
+  - `.plans/2026-12-22_2324_print_handout_implementation_plan.md`: `/ask` 유인물 출력 기능 구현 계획서 작성
+- **검증 결과**:
+  - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+  - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
