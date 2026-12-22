@@ -223,3 +223,13 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
   - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
   - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
+
+## [2026-12-23 00:29] 업데이트 이력 (Commit ID: `11dead4`)
+- **수정 내용**:
+  - `src/components/InputPanel.tsx`: 상단 헤더에 있던 붉은색 `참고 출처` 메모(`고교학점제 홈페이지` 링크 및 확인 안내)를 좌측 패널의 노란색 `주의사항 · 소규모 과목 안내` 메모 바로 위로 이동해 일관된 메모 카드 형식으로 배치
+  - `src/App.tsx`: 헤더의 기존 출처 메모 자리를 파스텔톤 녹색(`bg-[#ecfdf5] border-[#86efac]`) 안내 박스로 변경하고, 오른쪽 `유인물 출력` 버튼으로 교과별·학급별 5등급 등수표를 A4 출력해 교실에 바로 게시할 수 있음을 강조
+- **검증 결과**:
+  - `npm run type-check` 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+  - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
+  - `impeccable detect --json src index.html` 정적 안티패턴 0건 (`[]`)
