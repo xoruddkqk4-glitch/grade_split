@@ -6,6 +6,8 @@ import {
 } from '../utils/gradeCalculator';
 import { GRADE_STYLE_MAP } from '../utils/gradeTheme';
 import {
+  formatAcademicTermLabel,
+  formatClassDisplayTitle,
   formatCompactRankRange,
   getClassGridLayout,
   getGradeStripGridTemplate,
@@ -90,6 +92,12 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
     return null;
   }
 
+  const academicTermLabel = formatAcademicTermLabel(
+    payload.schoolYear,
+    payload.gradeLevel,
+    payload.semester,
+  );
+
   if (payload.mode === 'subject') {
     const distribution = calculateGradeDistribution(payload.totalStudents);
     const smallNotice = getSmallClassNotice(payload.totalStudents);
@@ -106,9 +114,14 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
             {/* 상단 문서 헤더 */}
             <header className="flex items-end justify-between gap-4 border-b-2 border-[#006b67] pb-4">
               <div>
-                <p className="inline-flex items-center rounded-md border border-[#b2dfdb] bg-[#e6f4f1] px-2.5 py-0.5 text-xs font-semibold text-[#00524f]">
-                  교과용 유인물 · A4 세로
-                </p>
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="inline-flex items-center rounded-lg border border-[#b2dfdb] bg-[#e6f4f1] px-2.5 py-0.5 text-xs font-semibold text-[#00524f]">
+                    교과용 유인물 · A4 세로
+                  </p>
+                  <span className="text-sm font-bold text-[#00524f] tabular-nums">
+                    {academicTermLabel}
+                  </span>
+                </div>
                 <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-slate-900">
                   {payload.subjectName}
                 </h1>
@@ -271,6 +284,7 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
   const stripTemplate = getGradeStripGridTemplate(layout.cols);
   const densityStyle = DENSITY_STYLES[layout.density];
   const pageHeightClass = payload.orientation === 'portrait' ? 'h-[272mm]' : 'h-[185mm]';
+  const classTitle = formatClassDisplayTitle(payload.gradeLevel, payload.className);
 
   return (
     <div className="print-sheet hidden bg-white text-slate-900 print:block">
@@ -289,14 +303,17 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
               {/* 1. 페이지 최상단 헤더 */}
               <header className="flex items-end justify-between gap-4 border-b-2 border-[#006b67] pb-2">
                 <div>
+                  <p className="text-xs font-bold text-[#006b67] tabular-nums">
+                    {academicTermLabel}
+                  </p>
                   <h1 className="text-xl font-extrabold tracking-tight text-slate-900">
-                    {payload.className} 교과별 5등급 등수 안내
+                    {classTitle} 교과별 5등급 등수 안내
                   </h1>
                 </div>
                 <div className="flex shrink-0 items-center gap-2 text-xs font-medium text-slate-700 tabular-nums">
                   <span>2022 개정 교육과정 · 5등급 상대평가</span>
                   {pages.length > 1 && (
-                    <span className="rounded-md border border-slate-400 bg-slate-100 px-2 py-0.5 font-bold text-slate-900">
+                    <span className="rounded-lg border border-slate-400 bg-slate-100 px-2 py-0.5 font-bold text-slate-900">
                       {pageIndex + 1} / {pages.length}
                     </span>
                   )}
@@ -350,7 +367,7 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                           className={`flex shrink-0 items-center gap-1.5 font-semibold text-slate-700 tabular-nums ${densityStyle.metaText}`}
                         >
                           {isSmall && (
-                            <span className="rounded border border-slate-500 bg-slate-100 px-1.5 py-0.2 text-[10px] font-bold text-slate-900">
+                            <span className="rounded-lg border border-slate-500 bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-900">
                               소규모
                             </span>
                           )}

@@ -4,6 +4,14 @@ export type PrintHandoutMode = 'subject' | 'class';
 
 export type PrintOrientation = 'portrait' | 'landscape';
 
+export type SchoolGradeLevel = 1 | 2 | 3;
+
+export type SchoolSemester = 1 | 2;
+
+export const SCHOOL_GRADE_LEVELS: readonly SchoolGradeLevel[] = [1, 2, 3] as const;
+
+export const SCHOOL_SEMESTERS: readonly SchoolSemester[] = [1, 2] as const;
+
 export type SubjectsPerPage = 1 | 2 | 3 | 4 | 6 | 8 | 10;
 
 export type CardDensity = 'spacious' | 'regular' | 'compact';
@@ -48,16 +56,58 @@ export type PrintHandoutPayload =
   | {
       mode: 'subject';
       orientation: 'portrait';
+      schoolYear: string;
+      gradeLevel: SchoolGradeLevel;
+      semester: SchoolSemester;
       subjectName: string;
       totalStudents: number;
     }
   | {
       mode: 'class';
       orientation: PrintOrientation;
+      schoolYear: string;
+      gradeLevel: SchoolGradeLevel;
+      semester: SchoolSemester;
       className: string;
       subjectsPerPage: SubjectsPerPage;
       subjects: ClassSubjectItem[];
     };
+
+/**
+ * 학년도·학년·학기 정보를 유인물 헤더용 문구로 조합한다.
+ */
+export function formatAcademicTermLabel(
+  schoolYear: string,
+  gradeLevel: SchoolGradeLevel,
+  semester: SchoolSemester,
+): string {
+  const trimmed = schoolYear.trim();
+  if (trimmed === '') {
+    return `${gradeLevel}학년 ${semester}학기`;
+  }
+  const yearPart = trimmed.endsWith('학년도') ? trimmed : `${trimmed}학년도`;
+  return `${yearPart} ${gradeLevel}학년 ${semester}학기`;
+}
+
+/**
+ * 선택한 학년과 입력된 학급명을 조합해 자연스러운 학급 표기를 반환한다.
+ */
+export function formatClassDisplayTitle(
+  gradeLevel: SchoolGradeLevel,
+  className: string,
+): string {
+  const trimmed = className.trim();
+  if (trimmed === '') {
+    return `${gradeLevel}학년`;
+  }
+  if (/^\d+$/.test(trimmed)) {
+    return `${gradeLevel}학년 ${trimmed}반`;
+  }
+  if (trimmed.includes('학년') || trimmed.includes('-')) {
+    return trimmed;
+  }
+  return `${gradeLevel}학년 ${trimmed}`;
+}
 
 /**
  * 용지 방향별 기본 페이지당 교과목 수를 반환한다.

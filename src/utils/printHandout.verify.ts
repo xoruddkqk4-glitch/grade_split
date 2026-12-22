@@ -1,5 +1,9 @@
 import {
+  SCHOOL_GRADE_LEVELS,
+  SCHOOL_SEMESTERS,
   SUBJECTS_PER_PAGE_OPTIONS,
+  formatAcademicTermLabel,
+  formatClassDisplayTitle,
   formatCompactRankRange,
   getClassGridLayout,
   getDefaultSubjectsPerPage,
@@ -184,6 +188,33 @@ assertThrowsRangeError(() => paginateItems([1, 2], -2), 'Paginate negative throw
   );
 }
 
+// 8. 학년도·학년·학기 및 학급 표기 포맷
+assertDeepEqual(SCHOOL_GRADE_LEVELS, [1, 2, 3], 'School grade levels');
+assertDeepEqual(SCHOOL_SEMESTERS, [1, 2], 'School semesters');
+assertEqual(
+  formatAcademicTermLabel('2026', 1, 2),
+  '2026학년도 1학년 2학기',
+  'Format academic term with numeric year',
+);
+assertEqual(
+  formatAcademicTermLabel('2026학년도', 3, 1),
+  '2026학년도 3학년 1학기',
+  'Format academic term with suffix already present',
+);
+assertEqual(
+  formatAcademicTermLabel('', 2, 1),
+  '2학년 1학기',
+  'Format academic term with blank year',
+);
+assertEqual(formatClassDisplayTitle(1, '3'), '1학년 3반', 'Class title numeric');
+assertEqual(formatClassDisplayTitle(2, '5반'), '2학년 5반', 'Class title with 반');
+assertEqual(
+  formatClassDisplayTitle(1, '1학년 3반'),
+  '1학년 3반',
+  'Class title full already',
+);
+assertEqual(formatClassDisplayTitle(2, '2-4'), '2-4', 'Class title hyphen format');
+
 console.log(
-  'Print handout verification passed: grid layouts, proportional strip, rank formatting, pagination, row validation, and paste parsing matched.',
+  'Print handout verification passed: grid layouts, proportional strip, rank formatting, pagination, row validation, paste parsing, and academic term formatting matched.',
 );
