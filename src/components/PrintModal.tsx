@@ -21,8 +21,10 @@ import {
   SUBJECTS_PER_PAGE_OPTIONS,
   formatAcademicTermLabel,
   formatClassDisplayTitle,
+  formatCompactRankRange,
   getClassGridLayout,
   getDefaultSubjectsPerPage,
+  getResponsiveCardFontSize,
   paginateItems,
   parsePastedSubjectRows,
   validateClassSubjectRows,
@@ -198,6 +200,7 @@ export function PrintModal({
   const [subjectsPerPage, setSubjectsPerPage] = useState<SubjectsPerPage>(
     getDefaultSubjectsPerPage('portrait'),
   );
+  const [previewPageIndex, setPreviewPageIndex] = useState(0);
 
   const pendingFocusRowIdRef = useRef<string | null>(null);
   const subjectInputRefs = useRef<Map<string, HTMLInputElement>>(new Map());
@@ -272,6 +275,11 @@ export function PrintModal({
     () => paginateItems(classValidation.validItems, subjectsPerPage),
     [classValidation.validItems, subjectsPerPage],
   );
+  const safePreviewPageIndex =
+    classPagesPreview.length === 0
+      ? 0
+      : Math.min(previewPageIndex, classPagesPreview.length - 1);
+  const currentPreviewSubjects = classPagesPreview[safePreviewPageIndex] ?? [];
 
   const isSchoolYearReady = schoolYear.trim().length > 0;
   const academicTermLabel = useMemo(
@@ -374,6 +382,7 @@ export function PrintModal({
   const handleOrientationChange = (nextOrientation: PrintOrientation) => {
     setOrientation(nextOrientation);
     setSubjectsPerPage(getDefaultSubjectsPerPage(nextOrientation));
+    setPreviewPageIndex(0);
   };
 
   const handleSubmitPrint = () => {
@@ -853,17 +862,17 @@ export function PrintModal({
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-[156px_minmax(0,1fr)] sm:items-start">
                       <div>
                         <span className="block text-xs font-semibold text-slate-700">
                           용지 방향
                         </span>
-                        <div className="mt-1.5 grid grid-cols-2 gap-2">
+                        <div className="mt-1.5 flex flex-col gap-2">
                           <button
                             type="button"
                             aria-pressed={orientation === 'portrait'}
                             onClick={() => handleOrientationChange('portrait')}
-                            className={`flex min-h-10 items-center justify-center rounded-lg border px-3 py-2 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67] ${
+                            className={`flex min-h-10 items-center justify-center rounded-lg border px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67] ${
                               orientation === 'portrait'
                                 ? 'border-[#006b67] bg-[#006b67] text-white'
                                 : 'border-[#cbd5e1] bg-white text-slate-700 hover:bg-[#f1f5f9]'
@@ -875,7 +884,7 @@ export function PrintModal({
                             type="button"
                             aria-pressed={orientation === 'landscape'}
                             onClick={() => handleOrientationChange('landscape')}
-                            className={`flex min-h-10 items-center justify-center rounded-lg border px-3 py-2 text-xs font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67] ${
+                            className={`flex min-h-10 items-center justify-center rounded-lg border px-3 py-2 text-xs font-semibold whitespace-nowrap transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67] ${
                               orientation === 'landscape'
                                 ? 'border-[#006b67] bg-[#006b67] text-white'
                                 : 'border-[#cbd5e1] bg-white text-slate-700 hover:bg-[#f1f5f9]'
@@ -886,11 +895,11 @@ export function PrintModal({
                         </div>
                       </div>
 
-                      <div>
+                      <div className="min-w-0">
                         <span className="block text-xs font-semibold text-slate-700">
                           한 페이지당 교과목 수
                         </span>
-                        <div className="mt-1.5 flex flex-wrap gap-1.5">
+                        <div className="mt-1.5 grid grid-cols-4 gap-1.5 sm:grid-cols-7">
                           {SUBJECTS_PER_PAGE_OPTIONS.map((count) => {
                             const grid = getClassGridLayout(orientation, count);
                             const isActive = subjectsPerPage === count;
@@ -899,15 +908,18 @@ export function PrintModal({
                                 key={count}
                                 type="button"
                                 aria-pressed={isActive}
-                                onClick={() => setSubjectsPerPage(count)}
-                                className={`inline-flex min-h-10 flex-col items-center justify-center rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67] ${
+                                onClick={() => {
+                                  setSubjectsPerPage(count);
+                                  setPreviewPageIndex(0);
+                                }}
+                                className={`inline-flex min-h-11 flex-col items-center justify-center rounded-lg border px-2 py-1.5 text-xs font-semibold whitespace-nowrap tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67] sm:min-h-[88px] ${
                                   isActive
                                     ? 'border-[#006b67] bg-[#e6f4f1] text-[#00524f]'
                                     : 'border-[#cbd5e1] bg-white text-slate-700 hover:bg-[#f1f5f9]'
                                 }`}
                               >
                                 <span>{count}개</span>
-                                <span className="text-xs font-medium opacity-75">
+                                <span className="mt-0.5 text-xs font-medium opacity-75">
                                   {grid.cols}×{grid.rows}
                                 </span>
                               </button>
@@ -917,66 +929,206 @@ export function PrintModal({
                       </div>
                     </div>
 
-                    {/* 출력 매수 및 페이지 배치 미리보기 */}
+                    {/* 실시간 A4 출력 미리보기 */}
                     <div className="rounded-xl border border-[#cbd5e1] bg-[#f8fafc] p-3.5">
-                      <p className="text-xs font-bold text-[#00524f] tabular-nums">
-                        {academicTermLabel} · {formatClassDisplayTitle(gradeLevel, className)}
-                      </p>
-                      <div className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs">
-                        <span className="font-bold text-slate-900 tabular-nums">
-                          유효 교과 {classValidation.validItems.length}개 · 페이지당 {subjectsPerPage}개 ({classGridLayout.cols}열×{classGridLayout.rows}행) → A4{' '}
-                          {orientation === 'portrait' ? '세로' : '가로'} 총{' '}
-                          {classPagesPreview.length}장 출력
-                        </span>
-                        <span className="text-slate-600">
-                          상단 공통 막대 + 등급 비율 비례 카드
-                        </span>
-                      </div>
-
-                      {/* 공통 막대 미니 미리보기 */}
-                      <div
-                        className="mt-2.5 grid h-6 overflow-hidden rounded-lg border border-slate-400"
-                        style={{ gridTemplateColumns: '10fr 24fr 32fr 24fr 10fr' }}
-                        aria-hidden="true"
-                      >
-                        {GRADE_DEFINITIONS.map((def) => {
-                          const style = GRADE_STYLE_MAP[def.grade];
-                          return (
-                            <div
-                              key={def.grade}
-                              className={`flex items-center justify-center border-r border-white/40 text-xs font-bold last:border-r-0 ${style.barBg} ${style.barText}`}
-                            >
-                              {def.grade}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {classPagesPreview.length > 0 && (
-                        <div className="mt-3 space-y-1.5">
-                          {classPagesPreview.map((pageItems, idx) => (
-                            <div
-                              key={`preview-page-${idx}`}
-                              className="flex flex-wrap items-center gap-1.5 text-xs"
-                            >
-                              <span className="inline-flex min-w-14 items-center justify-center rounded-lg border border-[#cbd5e1] bg-white px-2 py-0.5 font-bold text-slate-800 tabular-nums">
-                                {idx + 1}페이지
-                              </span>
-                              {pageItems.map((item) => (
-                                <span
-                                  key={item.id}
-                                  className="inline-flex items-center gap-1 rounded-lg border border-[#b2dfdb] bg-[#e6f4f1] px-2 py-0.5 font-medium text-[#00524f]"
-                                >
-                                  <span>{item.subjectName}</span>
-                                  <span className="text-xs opacity-80 tabular-nums">
-                                    ({item.totalStudents}명)
-                                  </span>
-                                </span>
-                              ))}
-                            </div>
-                          ))}
+                      <div className="flex flex-wrap items-baseline justify-between gap-2">
+                        <div>
+                          <p className="text-xs font-bold text-[#00524f] tabular-nums">
+                            {academicTermLabel} · {formatClassDisplayTitle(gradeLevel, className)}
+                          </p>
+                          <p className="mt-0.5 text-xs font-bold text-slate-900 tabular-nums">
+                            유효 교과 {classValidation.validItems.length}개 · 페이지당 {subjectsPerPage}개 ({classGridLayout.cols}열×{classGridLayout.rows}행) → A4{' '}
+                            {orientation === 'portrait' ? '세로' : '가로'} 총{' '}
+                            {classPagesPreview.length}장 출력
+                          </p>
                         </div>
-                      )}
+
+                        {classPagesPreview.length > 1 && (
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {classPagesPreview.map((_, idx) => (
+                              <button
+                                key={`preview-page-tab-${idx}`}
+                                type="button"
+                                aria-pressed={safePreviewPageIndex === idx}
+                                onClick={() => setPreviewPageIndex(idx)}
+                                className={`inline-flex min-h-10 items-center justify-center rounded-lg border px-2.5 py-1 text-xs font-semibold tabular-nums transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67] ${
+                                  safePreviewPageIndex === idx
+                                    ? 'border-[#006b67] bg-[#006b67] text-white'
+                                    : 'border-[#cbd5e1] bg-white text-slate-700 hover:bg-[#f1f5f9]'
+                                }`}
+                              >
+                                {idx + 1}페이지
+                              </button>
+                            ))}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="mt-3 flex justify-center">
+                        <div
+                          aria-label="학급용 유인물 출력 미리보기"
+                          className={`flex w-full flex-col justify-between overflow-hidden rounded-xl border border-slate-300 bg-white p-3 shadow-sm ${
+                            orientation === 'portrait'
+                              ? 'aspect-[210/297] max-w-[380px]'
+                              : 'aspect-[297/210] max-w-[540px]'
+                          }`}
+                        >
+                          <div className="flex min-h-0 flex-1 flex-col">
+                            {/* 미리보기 페이지 헤더 */}
+                            <div className="flex items-end justify-between gap-2 border-b-2 border-[#006b67] pb-1.5">
+                              <div className="min-w-0">
+                                <p className="truncate text-[9px] font-bold text-[#006b67] tabular-nums">
+                                  {academicTermLabel}
+                                </p>
+                                <p className="truncate text-xs font-extrabold tracking-tight text-slate-900">
+                                  {formatClassDisplayTitle(gradeLevel, className)} 교과별 5등급 등수 안내
+                                </p>
+                              </div>
+                              <div className="flex shrink-0 items-center gap-1 text-[8px] font-semibold text-slate-600 tabular-nums">
+                                <span>2022 개정 · 5등급</span>
+                                {classPagesPreview.length > 1 && (
+                                  <span className="rounded border border-slate-300 bg-slate-100 px-1 py-0.5 font-bold text-slate-900">
+                                    {safePreviewPageIndex + 1}/{classPagesPreview.length}
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            {/* 미리보기 공통 5등급 누적 막대 */}
+                            <div
+                              className="mt-2 grid h-5 w-full shrink-0 overflow-hidden rounded-md border border-slate-400"
+                              style={{ gridTemplateColumns: '10fr 24fr 32fr 24fr 10fr' }}
+                              aria-hidden="true"
+                            >
+                              {GRADE_DEFINITIONS.map((def) => {
+                                const style = GRADE_STYLE_MAP[def.grade];
+                                return (
+                                  <div
+                                    key={def.grade}
+                                    className={`flex items-center justify-center border-r border-white/40 text-[8px] font-bold last:border-r-0 ${style.barBg} ${style.barText}`}
+                                  >
+                                    {def.label}
+                                  </div>
+                                );
+                              })}
+                            </div>
+
+                            {/* 미리보기 실제 cols×rows 격자 */}
+                            <div
+                              className="mt-2 grid min-h-0 flex-1 gap-1.5"
+                              style={{
+                                gridTemplateColumns: `repeat(${classGridLayout.cols}, minmax(0, 1fr))`,
+                                gridTemplateRows: `repeat(${classGridLayout.rows}, minmax(0, 1fr))`,
+                              }}
+                            >
+                              {Array.from({ length: subjectsPerPage }).map((_, slotIndex) => {
+                                const subject = currentPreviewSubjects[slotIndex];
+                                if (!subject) {
+                                  return (
+                                    <div
+                                      key={`preview-slot-${slotIndex}`}
+                                      className="flex items-center justify-center rounded-lg border border-dashed border-slate-200 bg-slate-50/70 text-[9px] font-medium text-slate-400"
+                                    >
+                                      빈 칸
+                                    </div>
+                                  );
+                                }
+
+                                const dist = calculateGradeDistribution(subject.totalStudents);
+                                const titleSizeClass =
+                                  classGridLayout.density === 'spacious'
+                                    ? 'text-[11px]'
+                                    : classGridLayout.density === 'regular'
+                                      ? 'text-[10px]'
+                                      : 'text-[9px]';
+                                const gradeMaxPx =
+                                  classGridLayout.density === 'spacious'
+                                    ? 9
+                                    : classGridLayout.density === 'regular'
+                                      ? 8
+                                      : 7;
+                                const rankMaxPx =
+                                  classGridLayout.density === 'spacious'
+                                    ? 11
+                                    : classGridLayout.density === 'regular'
+                                      ? 9.5
+                                      : 8;
+
+                                return (
+                                  <div
+                                    key={subject.id}
+                                    className="flex min-h-0 flex-col justify-center overflow-hidden rounded-lg border border-slate-300 bg-white px-1.5 py-1"
+                                  >
+                                    <div className="flex items-baseline justify-between gap-1">
+                                      <span
+                                        className={`truncate font-extrabold tracking-tight text-slate-950 ${titleSizeClass}`}
+                                      >
+                                        {subject.subjectName}
+                                      </span>
+                                      <span className="shrink-0 text-[8px] font-semibold text-slate-600 tabular-nums">
+                                        총 {subject.totalStudents}명
+                                      </span>
+                                    </div>
+
+                                    <div
+                                      className="mt-1 grid w-full gap-0.5"
+                                      style={{ gridTemplateColumns: '10fr 24fr 32fr 24fr 10fr' }}
+                                    >
+                                      {dist.map((item) => {
+                                        const style = GRADE_STYLE_MAP[item.grade];
+                                        const isEmpty = item.count === 0;
+                                        const rankText = formatCompactRankRange(
+                                          item.startRank,
+                                          item.endRank,
+                                        );
+                                        return (
+                                          <div
+                                            key={item.grade}
+                                            style={{ containerType: 'inline-size' }}
+                                            className={`flex min-w-0 flex-col items-center justify-center overflow-hidden rounded border border-black/15 px-0.5 py-0.5 text-center ${style.barBg} ${style.barText} ${
+                                              isEmpty ? 'opacity-55' : ''
+                                            }`}
+                                          >
+                                            <span
+                                              style={{
+                                                fontSize: getResponsiveCardFontSize(
+                                                  item.label,
+                                                  gradeMaxPx,
+                                                  5,
+                                                ),
+                                              }}
+                                              className="max-w-full whitespace-nowrap font-semibold leading-none"
+                                            >
+                                              {item.label}
+                                            </span>
+                                            <span
+                                              style={{
+                                                fontSize: getResponsiveCardFontSize(
+                                                  rankText,
+                                                  rankMaxPx,
+                                                  5,
+                                                ),
+                                              }}
+                                              className="mt-0.5 max-w-full whitespace-nowrap font-extrabold leading-none tabular-nums"
+                                            >
+                                              {rankText}
+                                            </span>
+                                          </div>
+                                        );
+                                      })}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* 미리보기 푸터 */}
+                          <p className="mt-1.5 border-t border-slate-300 pt-1 text-[8px] leading-tight text-slate-600">
+                            ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준 (동점자 미반영).
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </>
