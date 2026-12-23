@@ -1,4 +1,5 @@
 import {
+  HANDOUT_ATTRIBUTION,
   HANDOUT_TIE_DISCLAIMER,
   SCHOOL_GRADE_LEVELS,
   SCHOOL_SEMESTERS,
@@ -238,11 +239,16 @@ assertEqual(formatClassDisplayTitle(2, '2-4'), '2-4', 'Class title hyphen format
   );
 }
 
-// 10. 유인물 필수 안내 문구
+// 10. 유인물 필수 안내 문구 및 출처 표기
 assertEqual(
   HANDOUT_TIE_DISCLAIMER,
   '동점자 미반영이고, 동점자 정보를 포함한 정확한 정보는 학기말에 교과 담당 선생님께 문의하세요.',
   'Handout tie disclaimer text exact match',
+);
+assertEqual(
+  HANDOUT_ATTRIBUTION,
+  'Made with Grade_Split (Hongik DJT)',
+  'Handout attribution text exact match',
 );
 
 console.log(

@@ -16,6 +16,7 @@ import {
 } from '../utils/gradeCalculator';
 import { GRADE_STYLE_MAP } from '../utils/gradeTheme';
 import {
+  HANDOUT_ATTRIBUTION,
   HANDOUT_TIE_DISCLAIMER,
   SCHOOL_GRADE_LEVELS,
   SCHOOL_SEMESTERS,
@@ -641,6 +642,9 @@ export function PrintModal({
                       ※ {HANDOUT_TIE_DISCLAIMER}
                     </mark>
                   </p>
+                  <p className="mt-1.5 text-right text-xs text-slate-500">
+                    {HANDOUT_ATTRIBUTION}
+                  </p>
                 </div>
               )}
             </div>
@@ -1137,9 +1141,12 @@ export function PrintModal({
                                 ※ {HANDOUT_TIE_DISCLAIMER}
                               </mark>
                             </p>
-                            <p className="mt-0.5 text-[7px] text-slate-500">
-                              ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준.
-                            </p>
+                            <div className="mt-0.5 flex items-baseline justify-between gap-2 text-[7px] text-slate-500">
+                              <p>
+                                ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준.
+                              </p>
+                              <span className="shrink-0">{HANDOUT_ATTRIBUTION}</span>
+                            </div>
                           </div>
                         </div>
                       </div>

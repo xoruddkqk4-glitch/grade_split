@@ -292,12 +292,24 @@ export function App() {
 
       {/* 하단 참고 각주 */}
       <footer className="border-t border-[#cbd5e1] bg-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
-          <p>
-            계산 기준: 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 및 중간석차백분율 기준.
-          </p>
-          <p className="font-medium text-slate-700">
-            입력한 정보는 서버에 저장되지 않으며 브라우저 내에서만 계산됩니다.
+        <div className="mx-auto max-w-6xl space-y-2.5 px-4 py-4 text-xs text-slate-600 sm:px-6 lg:px-8">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              계산 기준: 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 및 중간석차백분율 기준.
+            </p>
+            <p className="font-medium text-slate-700">
+              입력한 정보는 서버에 저장되지 않으며 브라우저 내에서만 계산됩니다.
+            </p>
+          </div>
+          <p className="border-t border-[#e2e8f0] pt-2.5 text-slate-600">
+            © 2026 Hongik DJT(
+            <a
+              href="mailto:ghinokr@gmail.com"
+              className="underline decoration-slate-400 underline-offset-2 transition-colors hover:text-[#006b67] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67]"
+            >
+              ghinokr@gmail.com
+            </a>
+            ) · Grade_Split. 교육·교무 업무 목적의 무료 사용을 지원하며, 무단 복제·재배포 및 상업적 이용을 금합니다.
           </p>
         </div>
       </footer>
