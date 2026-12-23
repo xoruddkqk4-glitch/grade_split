@@ -282,3 +282,13 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
   - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
   - `dorms-check (f47e65467a1f4321ea8b37609f1cd4fc0db768b6) verify` 정적 검증 통과 (`오류 0건`, 기준선 대비 변화 없음)
+
+## [2026-12-23 14:03] 업데이트 이력 (Commit ID: `95c1b65`)
+- **수정 내용**:
+  - `src/utils/printHandout.ts`, `src/utils/printHandout.verify.ts`, `src/components/PrintHandoutSheet.tsx`, `src/components/PrintModal.tsx`: 교과용·학급용 A4 유인물 및 모달 미리보기 하단의 `Made with Grade_Split (홍익DJT)`(`HANDOUT_ATTRIBUTION`) 문구 삭제
+  - `index.html`, `public/`(`usage.html`, `llms.txt`, `dorms.json`), `AGENTS.md`, `CLAUDE.md`, `dorms.json`: 도름스 앱 주소(`https://dorms.school/apps/72a8bc70-c782-4053-8b1a-bcda7e6e7971`)를 고정 버전 `dorms-check (f47e65467a1f4321ea8b37609f1cd4fc0db768b6)` `interview`·`protect plan`·`protect apply`로 재적용
+- **검증 결과**:
+  - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+  - `npm run build` (`vite build`) 프로덕션 번들링 성공 (`exit code 0`)
+  - `dorms-check (f47e65467a1f4321ea8b37609f1cd4fc0db768b6) verify` 정적 검증 통과 (`오류 0건`, 기준선 대비 변화 없음)
