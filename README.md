@@ -262,3 +262,13 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
   - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
   - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
   - `dorms-check v0.8.3` 공개 주소 보안 최소 점검 완료 (`eligible`, 차단 실패 0건, `src/` 내 위험 패턴 0건)
+
+## [2026-12-23 13:20] 업데이트 이력 (Commit ID: `3200dcf`)
+- **수정 내용**:
+  - `LICENSE`: `Hongik DJT (ghinokr@gmail.com)` 저작권 고지 및 교육·교무 업무 목적 무료 사용·무단 복제/재배포/상업적 이용 금지 안내 추가
+  - `src/App.tsx`: 하단 푸터에 저작권·이용 안내 문구 및 이메일 문의 링크(`mailto:ghinokr@gmail.com`) 추가
+  - `src/utils/printHandout.ts`, `src/utils/printHandout.verify.ts`: 유인물 공통 출처 상수 `HANDOUT_ATTRIBUTION`(`"Made with Grade_Split (Hongik DJT)"`) 추가 및 정확 일치 단위 검증 추가
+  - `src/components/PrintHandoutSheet.tsx`, `src/components/PrintModal.tsx`: 교과용·학급용 A4 인쇄 시트 및 모달 미리보기 하단에 출처 표기(`HANDOUT_ATTRIBUTION`) 우측 정렬 배치
+- **검증 결과**:
+  - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
