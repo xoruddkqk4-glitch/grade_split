@@ -247,7 +247,7 @@ assertEqual(
 );
 assertEqual(
   HANDOUT_ATTRIBUTION,
-  'Made with Grade_Split (Hongik DJT)',
+  'Made with Grade_Split (홍익DJT)',
   'Handout attribution text exact match',
 );
 

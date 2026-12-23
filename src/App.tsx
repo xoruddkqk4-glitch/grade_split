@@ -302,14 +302,14 @@ export function App() {
             </p>
           </div>
           <p className="border-t border-[#e2e8f0] pt-2.5 text-slate-600">
-            © 2026 Hongik DJT(
+            © 2026 홍익DJT(
             <a
               href="mailto:ghinokr@gmail.com"
               className="underline decoration-slate-400 underline-offset-2 transition-colors hover:text-[#006b67] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#006b67]"
             >
               ghinokr@gmail.com
             </a>
-            ) · Grade_Split. 교육·교무 업무 목적의 무료 사용을 지원하며, 무단 복제·재배포 및 상업적 이용을 금합니다.
+            ) · Grade_Split. 출처 표시 시 교육·비상업적 목적의 사용과 코드 수정·개선·공유를 허용하며, 상업적 이용을 금합니다. (CC BY-NC-SA 4.0)
           </p>
         </div>
       </footer>

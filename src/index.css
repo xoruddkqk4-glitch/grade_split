@@ -127,4 +127,9 @@
     break-after: page;
     page-break-after: always;
   }
+
+  [data-dorms-check-source],
+  [data-dorms-check-notice] {
+    display: none !important;
+  }
 }
