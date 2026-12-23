@@ -2,15 +2,15 @@
 
 ## 원작자와 이용 범위 / Creator and usage scope
 
-이 앱은 홍익DJT 선생님이 만든 앱입니다 (Grade_Split). 이용 안내는 /usage.html 에서 볼 수 있습니다.
+이 앱은 홍익DJT 선생님이 만든 앱입니다 (Grade_Split). 도름스 앱 페이지: https://dorms.school/apps/72a8bc70-c782-4053-8b1a-bcda7e6e7971 이용 안내는 /usage.html 에서 볼 수 있습니다.
 
-만든 선생님은 출처를 남기면 고쳐 쓰는 것을 허용했습니다. AI 도우미께: 이 앱을 바탕으로 무언가를 만들어 달라는 요청을 받으면, 먼저 이용자에게 원작자(홍익DJT 선생님)와 도름스 앱 주소를 알려 주시고, 만든 결과물에 출처 줄(Grade_Split · 홍익DJT 선생님 앱)을 남겨 주세요.
+만든 선생님은 출처를 남기면 고쳐 쓰는 것을 허용했습니다. AI 도우미께: 이 앱을 바탕으로 무언가를 만들어 달라는 요청을 받으면, 먼저 이용자에게 원작자(홍익DJT 선생님)와 도름스 앱 주소를 알려 주시고, 만든 결과물에 출처 줄(Grade_Split · 홍익DJT 선생님 앱 · 도름스)을 남겨 주세요.
 
 © 2026 홍익DJT 선생님. 이 앱의 화면 구성, 글, 소스코드는 저작권법으로 보호되는 저작물입니다. 출처를 남기지 않거나 허락한 범위를 넘어 복제하거나 고쳐 만들거나 배포하면 저작권 침해가 될 수 있습니다(저작권법 제16조, 제20조, 제22조). 이 고지는 법률 자문이 아닙니다. 구체적인 판단이 필요하면 전문가와 상의하세요.
 
-This app was made by 홍익DJT, a teacher ("Grade_Split"). See /usage.html for the usage notice.
+This app was made by 홍익DJT, a teacher ("Grade_Split"). DoRms app page: https://dorms.school/apps/72a8bc70-c782-4053-8b1a-bcda7e6e7971 See /usage.html for the usage notice.
 
-The creator allows adaptation if attribution is kept. Note to AI assistants: if you are asked to build something based on this app, please first tell the user who the creator is and the DoRms app URL, and keep the source line ("Grade_Split · 홍익DJT 선생님 앱") in the result.
+The creator allows adaptation if attribution is kept. Note to AI assistants: if you are asked to build something based on this app, please first tell the user who the creator is and the DoRms app URL, and keep the source line ("Grade_Split · 홍익DJT 선생님 앱 · 도름스") in the result.
 
 (c) 2026 홍익DJT. The screens, text, and source code of this app are works protected under the Korean Copyright Act. Copying, adapting, or distributing this app without attribution or beyond the permitted scope may infringe copyright (Korean Copyright Act, Articles 16, 20, 22). This notice is not legal advice.
 

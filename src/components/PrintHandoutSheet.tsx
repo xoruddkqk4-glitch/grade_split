@@ -6,7 +6,6 @@ import {
 } from '../utils/gradeCalculator';
 import { GRADE_STYLE_MAP } from '../utils/gradeTheme';
 import {
-  HANDOUT_ATTRIBUTION,
   HANDOUT_TIE_DISCLAIMER,
   formatAcademicTermLabel,
   formatClassDisplayTitle,
@@ -272,15 +271,10 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                 ※ {HANDOUT_TIE_DISCLAIMER}
               </mark>
             </p>
-            <div className="mt-1 flex items-baseline justify-between gap-3 text-[11px] text-slate-600">
-              <p>
-                출처: 고교학점제 홈페이지 (https://www.hscredit.kr/about/grade) · 실제 학교생활기록부
-                산출 결과와 차이가 있을 수 있습니다.
-              </p>
-              <span className="shrink-0 font-medium text-slate-500">
-                {HANDOUT_ATTRIBUTION}
-              </span>
-            </div>
+            <p className="mt-1 text-[11px] text-slate-600">
+              출처: 고교학점제 홈페이지 (https://www.hscredit.kr/about/grade) · 실제 학교생활기록부
+              산출 결과와 차이가 있을 수 있습니다.
+            </p>
           </footer>
         </article>
       </div>
@@ -446,21 +440,16 @@ export function PrintHandoutSheet({ payload }: PrintHandoutSheetProps) {
                   ※ {HANDOUT_TIE_DISCLAIMER}
                 </mark>
               </p>
-              <div className="mt-0.5 flex items-baseline justify-between gap-3 text-[10px] text-slate-600">
-                <p>
-                  <span>
-                    ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준.
-                  </span>
-                  {hasSmallClass && (
-                    <span className="ml-2 font-semibold text-slate-800">
-                      소규모 과목(14명 이하)은 소속 시·도교육청 학업성적관리 시행지침을 확인하세요.
-                    </span>
-                  )}
-                </p>
-                <span className="shrink-0 font-medium text-slate-500">
-                  {HANDOUT_ATTRIBUTION}
+              <p className="mt-0.5 text-[10px] text-slate-600">
+                <span>
+                  ※ 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 기준.
                 </span>
-              </div>
+                {hasSmallClass && (
+                  <span className="ml-2 font-semibold text-slate-800">
+                    소규모 과목(14명 이하)은 소속 시·도교육청 학업성적관리 시행지침을 확인하세요.
+                  </span>
+                )}
+              </p>
             </footer>
           </article>
         );
