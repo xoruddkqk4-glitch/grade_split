@@ -12,3 +12,5 @@ Thumbs.db
 
 # Impeccable local binary executable
 .agents/skills/impeccable/scripts/bin/
+
+.dorms-check/

@@ -292,8 +292,13 @@ export function App() {
 
       {/* 하단 참고 각주 */}
       <footer className="border-t border-[#cbd5e1] bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-4 text-xs text-slate-600 sm:px-6 lg:px-8">
-          계산 기준: 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 및 중간석차백분율 기준.
+        <div className="mx-auto flex max-w-6xl flex-col gap-1 px-4 py-4 text-xs text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">
+          <p>
+            계산 기준: 2022 개정 교육과정 5등급 상대평가제 누적 인원 반올림 및 중간석차백분율 기준.
+          </p>
+          <p className="font-medium text-slate-700">
+            입력한 정보는 서버에 저장되지 않으며 브라우저 내에서만 계산됩니다.
+          </p>
         </div>
       </footer>
       </div>
