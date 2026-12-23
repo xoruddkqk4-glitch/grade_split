@@ -251,3 +251,14 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
   - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+
+## [2026-12-23 12:57] 업데이트 이력 (Commit ID: `ca98f5c`)
+- **수정 내용**:
+  - `index.html`: `<meta name="referrer" content="no-referrer">`, `<meta name="description">`, Open Graph(`og:*`), `<link rel="canonical">` 추가 및 Pretendard `v1.3.9` 웹폰트 CSS `<link>`에 SRI(`integrity`)·`crossorigin="anonymous"` 적용
+  - `vite.config.ts`: 프로덕션 빌드(`ctx.bundle`) 시에만 `<meta http-equiv="Content-Security-Policy">`를 삽입하는 `injectProductionCsp` 플러그인 추가(개발 서버 HMR 간섭 방지 및 인라인 스타일·jsDelivr 폰트 허용)
+  - `src/App.tsx`: 하단 푸터에 `"입력한 정보는 서버에 저장되지 않으며 브라우저 내에서만 계산됩니다."` 개인정보 미수집·로컬 계산 안내 문구 추가 및 반응형 좌우 배치 적용
+  - `.gitignore`: 로컬 보안 점검 리포트 폴더(`.dorms-check/`) 무시 규칙 추가
+- **검증 결과**:
+  - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+  - `dorms-check v0.8.3` 공개 주소 보안 최소 점검 완료 (`eligible`, 차단 실패 0건, `src/` 내 위험 패턴 0건)
