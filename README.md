@@ -272,3 +272,13 @@ npm run verify      # 공식 사례 및 확장 시나리오 검증
 - **검증 결과**:
   - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
   - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+
+## [2026-12-23 13:52] 업데이트 이력 (Commit ID: `5108ef0`)
+- **수정 내용**:
+  - `LICENSE`, `src/App.tsx`, `src/utils/printHandout.ts`, `src/utils/printHandout.verify.ts`: 제작자 표시 이름을 `홍익DJT`로 통일하고 라이선스를 `CC BY-NC-SA 4.0`(출처 표시·비상업적 코드 수정·개선·재배포 허용, 상업적 이용 금지) 기준으로 갱신
+  - `index.html`, `public/`(`usage.html`, `llms.txt`, `robots.txt`, `dorms.json`, `.well-known/tdmrep.json`), `AGENTS.md`, `CLAUDE.md`, `dorms.json`: 고정 버전 `dorms-check (f47e65467a1f4321ea8b37609f1cd4fc0db768b6, v0.9.0)` `interview`·`protect plan`·`protect apply`로 도름스 이용·보호 안내(11개 허용 범위, AI 수집기 30종 차단·사용자 요청 AI 도우미 4종 허용) 적용
+  - `src/index.css`: `@media print`에 `[data-dorms-check-source]`, `[data-dorms-check-notice]` 숨김 규칙을 추가해 A4 유인물 인쇄 시 `dorms-check` 바닥 출처 줄이 출력되지 않도록 처리
+- **검증 결과**:
+  - `npm run type-check` (`tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.node.json --noEmit`) 오류 없이 통과 (`exit code 0`)
+  - `npm run verify` (`gradeCalculator.verify.ts` + `printHandout.verify.ts`) 전 항목 통과 (`exit code 0`)
+  - `dorms-check (f47e65467a1f4321ea8b37609f1cd4fc0db768b6) verify` 정적 검증 통과 (`오류 0건`, 기준선 대비 변화 없음)
